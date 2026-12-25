@@ -1,0 +1,32 @@
+/* Floor-to-ceiling sliding window: slim dark metal, two big panes, a smooth floor in front */
+.cw-wall { position: absolute; inset: 0; padding: 0 0 30px; border-radius: 6px; background: #1a1d2b; }
+.cw-frame { position: relative; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; cursor: pointer; background: #14153c;
+  border: 4px solid #1a1d2b; border-bottom-width: 7px; box-shadow: 0 0 0 1px #3d4360; }
+.cw-frame:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+.cw-view { position: absolute; left: 0; top: 0; width: calc(100% / var(--cw-zoom)); height: calc(100% / var(--cw-zoom)); transform: scale(var(--cw-zoom)); transform-origin: 0 0; image-rendering: pixelated; --cw-zoom: 1; }
+/* the room is dimmer than outside, so whoever sits in front stands out */
+.cw-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(17, 24, 39, 0.28); }
+.cw-sash { position: absolute; top: 0; bottom: 0; width: calc(50% + 3px); border: 4px solid #232738; box-shadow: inset 0 0 0 1px #4a5175, 0 0 0 1px #10121d; }
+.cw-fixed { left: 0; }
+.cw-slider { right: 0; transition: transform 0.9s steps(24); }
+.cw-frame:hover .cw-slider { transform: translateX(-2%); }
+.cw-frame[aria-pressed="true"] .cw-slider { transform: translateX(calc(-100% + 16px)); }
+.cw-handle { position: absolute; left: 5px; top: 26%; width: 3px; height: 20%; background: #c3c9e6; box-shadow: 1px 0 0 #10121d; }
+/* one seamless polished slab, no boards or joints */
+.cw-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; border-radius: 0 0 6px 6px; border-top: 2px solid #59607f;
+  background: #30364e; }
+/* small balcony outside the doors: pale deck, frameless glass panels, slim steel rail */
+.cw-balcony { position: absolute; inset: 0; pointer-events: none; }
+.cw-deck { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: linear-gradient(#8a90ad 2px, #535979 2px); }
+.cw-glass { position: absolute; left: 0; right: 0; bottom: 6%; height: 43%;
+  background: repeating-linear-gradient(90deg, #aab2d2 0 3px, #4b5275 3px 5px, transparent 5px 25%),
+    rgba(160, 205, 235, 0.17); }
+.cw-glass::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 6px; background: linear-gradient(#e3e8fa 2px, #8b93b5 2px 4px, #4b5275 4px); }
+.cw-glass::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(#aab2d2 2px, #4b5275 2px); }
+
+/* the room itself: the PS5 scene stands on the floor in front of the window */
+.cw-room { position: relative; width: 100%; height: 345px; }
+.cw-scene { position: absolute; left: 50%; bottom: 73px; transform: translateX(-50%); pointer-events: none; }
+@media (min-width: 1024px) { .cw-room { height: 460px; } .cw-scene { bottom: 116px; } .cw-view { --cw-zoom: 2; } }
+@media (min-width: 1280px) { .cw-room { height: 540px; } .cw-scene { bottom: 140px; } }
+@media (prefers-reduced-motion: reduce) { .cw-slider { transition: none; } }

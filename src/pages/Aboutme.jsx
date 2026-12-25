@@ -2,11 +2,9 @@ import React from "react";
 import PS5 from "../components/PS5";
 import NowPlayingVinyl from "../components/NowPlayingVinyl";
 import { Mail, FileText, Github, Linkedin, Instagram } from "lucide-react";
-import kendrick from "../assets/frames/kendrick.png";
-import blonde from "../assets/frames/blonde.png";
-import starboy from "../assets/frames/starboy.png";
 import NowPlayingWidget from "../components/NowPlayingWidget";
 import CatIdle from "../components/CatIdle";
+import CityWindow from "../components/CityWindow";
 import { useInView } from "../hooks/useInView";
 import contactData from "../assets/info/contact.json";
 
@@ -40,37 +38,19 @@ const AboutMe = () => {
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent" />
       <div className="absolute bottom-0 left-0 right-0 h-24 bg-black/30" />
 
-      <div className="w-full max-w-7xl flex flex-col md:flex-row items-start justify-between gap-12 relative z-10">
+      <div className="w-full max-w-7xl flex flex-col md:flex-row items-start md:items-center justify-between gap-12 relative z-10">
 
         {/* LEFT */}
         <div className="w-full md:w-1/2 flex flex-col items-center md:items-start">
 
-          {/* Album frames stagger in */}
-          <div className="flex gap-6 md:mb-12">
-            {[kendrick, blonde, starboy].map((img, i) => (
-              <div
-                key={i}
-                className={`anim-fade-up delay-${(i + 1) * 100} ${v} transform hover:rotate-0 transition-all duration-300`}
-                style={{ rotate: `${i === 1 ? -2 : i === 2 ? -1 : 1}deg` }}
-              >
-                <div className="bg-amber-900 p-3 rounded shadow-2xl border-2 border-amber-950">
-                  <img
-                    src={img}
-                    alt="album frame"
-                    className="w-24 h-24 md:w-32 md:h-32 object-cover"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* PS5 + Cat slide up */}
-          <div className={`w-full flex justify-center mt-10 anim-fade-up delay-400 ${v}`}>
-            <div className="relative flex items-end gap-6">
-              <div className="scale-[2.5] md:scale-[3.5] lg:scale-[4]">
+          {/* The PS5 corner, in front of a full window onto the same city as the terrace, a floor or so below */}
+          <div className={`cw-room no-select anim-fade-up delay-200 ${v}`}>
+            <CityWindow />
+            <div className="cw-scene flex items-end">
+              <div className="scale-[2.5] lg:scale-[3.4] xl:scale-[4]">
                 <PS5 />
               </div>
-              <div className="absolute translate-y-[4rem] md:translate-y-[6rem] lg:translate-y-[8rem] scale-[1.2] md:scale-[1.5] lg:scale-[1.6] opacity-95">
+              <div className="absolute translate-y-[4rem] lg:translate-y-[6.8rem] xl:translate-y-[8rem] scale-[1.2] lg:scale-[1.36] xl:scale-[1.6]">
                 <CatIdle />
               </div>
             </div>
@@ -106,7 +86,7 @@ const AboutMe = () => {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`relative group text-cyan-400 hover:text-cyan-300 transition anim-fade-up delay-${(i + 3) * 100} ${v}`}
+                className={`relative group text-indigo-300 hover:text-indigo-200 transition anim-fade-up delay-${(i + 3) * 100} ${v}`}
               >
                 <Icon size={28} />
                 <span className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 bg-black text-white text-xs px-2 py-1 rounded-md pointer-events-none transition-all duration-200 whitespace-nowrap">

@@ -107,7 +107,7 @@ const Projects = () => {
         <div className="flex flex-col lg:flex-row items-center lg:items-center gap-10 lg:gap-16">
 
           {/* LEFT */}
-          <div className="w-full lg:w-[65%] xl:w-2/3 flex flex-col pt-6 sm:pt-10">
+          <div className="relative z-10 w-full lg:w-[65%] xl:w-2/3 flex flex-col pt-6 sm:pt-10">
             <h1 className="font-arcade text-3xl sm:text-4xl md:text-5xl text-indigo-400 mb-6 sm:mb-8 text-center lg:text-left">
               PROJECTS
             </h1>

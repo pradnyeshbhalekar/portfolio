@@ -33,6 +33,13 @@ body {
   font-family: 'Space Grotesk', sans-serif;
 }
 
+/* artwork is scenery: it can't be highlighted or dragged (Safari needs the -webkit- lines) */
+img, canvas, svg, .no-select, .no-select * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;

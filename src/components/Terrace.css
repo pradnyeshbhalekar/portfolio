@@ -1,0 +1,19 @@
+/* The home page terrace: a glass railing with a steel rail, a flat deck, and Loaf's cat tree.
+   Heights are measured from the bottom of the 640px scene. --rail is the top of the railing, --deck the edge of the floor. */
+.terrace { --rail: 181px; --deck: -14px; position: absolute; left: -20px; right: -20px; bottom: 0; height: var(--rail); z-index: 55; pointer-events: none;
+  animation: terrace-light 64s linear infinite both paused; animation-delay: calc(var(--sky-at, 0) * -64s); }
+@media (min-width: 640px) { .terrace { --rail: 150px; --deck: 10px; } }
+@media (min-width: 1024px) { .terrace { --rail: 122px; --deck: 16px; } }
+.terrace-glass { position: absolute; inset: 0; bottom: var(--deck);
+  background: repeating-linear-gradient(90deg, #b4bcd6 0 4px, #6d7596 4px 8px, transparent 8px 240px), rgba(165, 205, 240, 0.24); }
+.terrace-rail { position: absolute; left: 0; right: 0; top: -4px; height: 10px; background: linear-gradient(#e6eaf7 0 3px, #aeb6d0 3px 7px, #5d6585 7px); }
+.terrace-shoe { position: absolute; left: 0; right: 0; bottom: var(--deck); height: 8px; background: linear-gradient(#aeb6d0 0 3px, #5d6585 3px); }
+.terrace-deck { position: absolute; left: 0; right: 0; top: calc(100% - var(--deck)); height: 160px; background: linear-gradient(#6a7090 0 3px, #4a5070 3px 30px, #434965 30px); }
+@keyframes terrace-light { 0%, 17% { filter: brightness(0.55); } 26%, 62% { filter: brightness(1); } 71%, 83% { filter: brightness(0.8); } 93%, 100% { filter: brightness(0.55); } }
+
+/* in the cat's own units: it hangs from the perch Loaf sits on and reaches down to the deck */
+.cat-tree { position: absolute; left: 4px; top: 86px; width: 92px; height: 76px; pointer-events: none; }
+@media (min-width: 640px) { .cat-tree { height: 58px; } }
+@media (min-width: 1024px) { .cat-tree { height: 60px; } }
+.cat-tree svg { position: absolute; left: 0; width: 92px; }
+.cat-tree-post { position: absolute; top: 6px; bottom: 4px; width: 9px; border: solid #3b2a1a; border-width: 0 1.5px; background: repeating-linear-gradient(#d9bd8c 0 2px, #b8935c 2px 3.5px); }

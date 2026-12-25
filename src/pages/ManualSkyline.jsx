@@ -1,25 +1,8 @@
 // src/components/ManualSkyline.jsx
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import CatIdle from "../components/CatIdle";
 import HumanIdle from "../components/HumanIdle";
-import moon from "../assets/first/moon.png";
 import Navbar from "../components/navbar"; 
-
-// buildings
-import b1  from "../assets/buildings/building1.png";
-import b2  from "../assets/buildings/building2.png";
-import b3  from "../assets/buildings/building3.png";
-import b4  from "../assets/buildings/building4.png";
-import b5  from "../assets/buildings/building5.png";
-import b6  from "../assets/buildings/building6.png";
-import b7  from "../assets/buildings/building7.png";
-import b8  from "../assets/buildings/building8.png";
-import b9  from "../assets/buildings/building9.png";
-import b10 from "../assets/buildings/building10.png";
-import b11 from "../assets/buildings/building11.png";
-import b12 from "../assets/buildings/building12.png";
-import b13 from "../assets/buildings/building13.png";
-
 
 // stars
 import star1 from "../assets/stars/star1.png";
@@ -27,9 +10,25 @@ import star2 from "../assets/stars/star2.png";
 import star3 from "../assets/stars/star3.png";
 
 
-import balcony from "../assets/first/balcony-ledge.png";
-import plane1 from "../assets/planes/plane1.png";
-import plane2 from "../assets/planes/plane2.png";
+import Terrace, { CatTree } from "../components/Terrace";
+import sun from "../assets/sky/sun.png";
+import sunset from "../assets/sky/sunset.png";
+import cloud from "../assets/sky/cloud.png";
+import CitySkyline from "../components/CitySkyline";
+import Fireworks from "../components/Fireworks";
+import SkyControls from "../components/SkyControls";
+import Moon from "../components/Moon";
+import { Fog, WeatherBack, WeatherFront } from "../components/Weather";
+import "../components/DaySky.css";
+
+const CLOUDS = [
+  { top: "14%", width: "15vw", duration: 150, delay: -40 },
+  { top: "27%", width: "9vw", duration: 190, delay: -120 },
+  { top: "9%", width: "11vw", duration: 170, delay: -95 },
+  { top: "36%", width: "12vw", duration: 210, delay: -30 },
+  { top: "20%", width: "10vw", duration: 180, delay: -65 },
+  { top: "31%", width: "13vw", duration: 200, delay: -160 },
+];
 
 export default function ManualSkyline() {
   const DESIGN_WIDTH = 1400;
@@ -48,7 +47,7 @@ export default function ManualSkyline() {
 
       const scaleByWidth = W / DESIGN_WIDTH;
       let targetPortion = 0.25;
-      if (W < 420) targetPortion = 0.32;
+      if (W < 640) targetPortion = 0.36;
       const scaleByHeightTarget = (H * targetPortion) / DESIGN_HEIGHT;
       const finalScale = Math.max(scaleByWidth, scaleByHeightTarget);
       const clamped = Math.max(0.3, Math.min(finalScale, 3));
@@ -59,44 +58,6 @@ export default function ManualSkyline() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
-
-  const buildings = useMemo(() => [
-    { img: b7, classes: "left-[1.4%] bottom-[6.25%] h-[31.25%]", z: "z-10", hideOnSmall: true },
-    { img: b5, classes: "left-[12.86%] bottom-[4.69%] h-[34.38%]", z: "z-10", hideOnSmall: true },
-    { img: b9, classes: "left-[24.29%] bottom-[7.81%] h-[32.81%]", z: "z-10", hideOnSmall: true },
-    { img: b2, classes: "left-[37.14%] bottom-[7.03%] h-[35.94%]", z: "z-10", hideOnSmall: true },
-    { img: b8, classes: "left-[50%] bottom-[9.38%] h-[31.25%]", z: "z-10", hideOnSmall: true },
-    { img: b6, classes: "left-[62.86%] bottom-[4.69%] h-[37.5%]", z: "z-10", hideOnSmall: true },
-    { img: b10, classes: "left-[75%] bottom-[6.25%] h-[32.81%]", z: "z-10", hideOnSmall: true },
-    { img: b13, classes: "left-[87.5%] bottom-[6.25%] h-[32.81%]", z: "z-10", hideOnSmall: true },
-
-    { img: b1, classes: "left-[9.29%] bottom-[3.13%] h-[46.88%]", z: "z-20", hideOnSmall: true },
-    { img: b4, classes: "left-[21.43%] bottom-[3.13%] h-[50%]", z: "z-20", hideOnSmall: true },
-    { img: b11, classes: "left-[34.29%] bottom-[2.34%] h-[48.44%]", z: "z-20", hideOnSmall: true },
-    { img: b3, classes: "left-[46.43%] bottom-[3.91%] h-[51.56%]", z: "z-20", hideOnSmall: true },
-    { img: b12, classes: "left-[59.29%] bottom-[2.34%] h-[49.22%]", z: "z-20", hideOnSmall: true },
-    { img: b7, classes: "left-[71.43%] bottom-[3.13%] h-[51.56%]", z: "z-20", hideOnSmall: true },
-    { img: b5, classes: "left-[84.29%] bottom-[4.69%] h-[48.44%]", z: "z-20", hideOnSmall: true },
-
-    { img: b10, classes: "left-0 bottom-0 h-[65.63%]", z: "z-30" },
-    { img: b6, classes: "left-[14.29%] bottom-0 h-[70.31%]", z: "z-30" },
-    { img: b13, classes: "left-[27.14%] bottom-[-0.78%] h-[68.75%]", z: "z-30" },
-    { img: b1, classes: "left-[40%] bottom-[-0.78%] h-[73.44%]", z: "z-30" },
-    { img: b4, classes: "left-[52.86%] bottom-[-0.78%] h-[70.31%]", z: "z-30" },
-    { img: b8, classes: "left-[65.71%] bottom-[-0.78%] h-[75%]", z: "z-30" },
-    { img: b2, classes: "left-[78.57%] bottom-0 h-[65.63%]", z: "z-30" },
-
-    { img: b12, classes: "left-[7.14%] bottom-[-3.13%] h-[101.56%]", z: "z-40" },
-    { img: b3, classes: "left-[24.29%] bottom-[-3.91%] h-[96.88%]", z: "z-40" },
-    { img: b9, classes: "left-[41.43%] bottom-[-3.13%] h-[100%]", z: "z-40" },
-    { img: b11, classes: "left-[58.57%] bottom-[-4.69%] h-[95.31%]", z: "z-40" },
-    { img: b6, classes: "left-[75.71%] bottom-[-3.91%] h-[93.75%]", z: "z-40" },
-
-    { img: b8, classes: "left-[17.86%] bottom-[-6.25%] h-[112.5%]", z: "z-50" },
-    { img: b10, classes: "left-[64.29%] bottom-[-6.25%] h-[109.38%]", z: "z-50" },
-    { img: b4, classes: "left-[96.43%] bottom-[-6.25%] h-[115.63%]", z: "z-50" },
-  ], []);
-
 
 const stars = [
   // near navbar
@@ -168,12 +129,17 @@ const stars = [
 
 
 
-  const balconyCount = useMemo(() => Math.ceil(DESIGN_WIDTH / 20), []);
-  const humanDesignWidthPx = Math.round(0.24 * DESIGN_WIDTH);
-  const humanDesignHeightPx = Math.round(0.55 * DESIGN_HEIGHT);
+  // same proportions as the drawing (317 x 532), so he is never squashed
+  const humanDesignWidthPx = 244;
+  const humanDesignHeightPx = Math.round((humanDesignWidthPx * 532) / 317);
   const catDesignWidthPx = Math.round(0.14 * DESIGN_WIDTH);
   const catDesignHeightPx = Math.round(0.375 * DESIGN_HEIGHT);
   const liftPct = vw < 420 ? -8 : vw < 640 ? -6 : vw < 768 ? -5 : vw < 1024 ? -3 : -1;
+
+  // On tall, narrow screens the whole city would be a thin strip under an empty sky, so zoom
+  // it in (from the ledge up) until the tallest tower reaches about 45% of the screen height.
+  const TOWER_ABOVE_LEDGE = 427;
+  const cityZoom = Math.min(2.4, Math.max(1, (vh * 0.45) / (TOWER_ABOVE_LEDGE * scale)));
 
   const innerStyle = {
     width: `${DESIGN_WIDTH}px`,
@@ -185,12 +151,12 @@ const stars = [
   return (
     <>
     <Navbar /> 
-<div className="w-full h-screen overflow-hidden relative pt-20" style={{ background: "radial-gradient(ellipse at 70% 0%, #1e2060 0%, #1a1a4e 40%, #13132e 100%)" }}>
+<div className="no-select w-full h-screen overflow-hidden relative pt-20" style={{ background: "linear-gradient(#13132e, #13132e) bottom / 100% 3rem no-repeat, linear-gradient(to bottom, #13133a, #1a1a4e 50%, #26266c)" }}>
 
 
 {/* stars */}
 <div
-  className="absolute top-0 left-0 right-0 h-[100%] sm:h-[100%] lg:h-[80%] z-1 pointer-events-none"
+  className="sky-night absolute top-0 left-0 right-0 h-[100%] sm:h-[100%] lg:h-[80%] z-1 pointer-events-none"
   style={{
     maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)",
     WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)",
@@ -217,22 +183,6 @@ const stars = [
     />
   ))}
 
-  {/* plane2 — left to right */}
-  <div
-    className="absolute pointer-events-none"
-    style={{ top: "20%", animation: "fly-plane-ltr 70s linear 8s infinite", animationFillMode: "both" }}
-  >
-    <img src={plane2} alt="" draggable={false} className="pixel-perfect select-none" style={{ width: "80px", height: "auto", transform: "scaleX(-1)" }} />
-  </div>
-
-  {/* plane1 — right to left */}
-  <div
-    className="absolute pointer-events-none"
-    style={{ top: "30%", animation: "fly-plane-rtl 90s linear 45s infinite", animationFillMode: "both" }}
-  >
-    <img src={plane1} alt="" draggable={false} className="pixel-perfect select-none" style={{ width: "80px", height: "auto" }} />
-  </div>
-
   {/* shooting stars — wrapper is rotated so translateX moves diagonally */}
   <div
     className="absolute pointer-events-none overflow-visible"
@@ -243,9 +193,7 @@ const stars = [
       style={{
         width: "130px",
         height: "2px",
-        background: "linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(180,210,255,0.5) 50%, transparent 100%)",
-        borderRadius: "9999px",
-        boxShadow: "0 0 6px 2px rgba(200,220,255,0.4)",
+        background: "linear-gradient(to left, #ffffff 0 12%, #b9c8f5 12% 45%, #6f7fc0 45% 75%, #3f4788 75%)",
       }}
     />
   </div>
@@ -257,10 +205,8 @@ const stars = [
       className="shooting-star-2 pointer-events-none"
       style={{
         width: "100px",
-        height: "1.5px",
-        background: "linear-gradient(to left, rgba(255,255,255,0.9) 0%, rgba(200,225,255,0.4) 50%, transparent 100%)",
-        borderRadius: "9999px",
-        boxShadow: "0 0 5px 1px rgba(200,220,255,0.35)",
+        height: "2px",
+        background: "linear-gradient(to left, #ffffff 0 12%, #b9c8f5 12% 45%, #6f7fc0 45% 75%, #3f4788 75%)",
       }}
     />
   </div>
@@ -269,14 +215,6 @@ const stars = [
 
 
         <style>{`
-          @keyframes moon-pulse {
-            0%, 100% { transform: scale(1); opacity: 0.96; }
-            50% { transform: scale(1.03); opacity: 1; }
-          }
-          @keyframes moon-halo {
-            0%, 100% { transform: scale(1); opacity: 0.78; }
-            50% { transform: scale(1.02); opacity: 1; }
-          }
           @keyframes twinkle {
             0%, 100% { opacity: 0.9; transform: scale(1); }
             50% { opacity: 0.3; transform: scale(0.7); }
@@ -312,111 +250,57 @@ const stars = [
             image-rendering: -moz-crisp-edges;
             image-rendering: crisp-edges;
           }
-          @keyframes fly-plane-ltr {
-            0%   { transform: translateX(-100px); opacity: 0; }
-            3%   { opacity: 1; }
-            95%  { opacity: 1; }
-            100% { transform: translateX(102vw); opacity: 0; }
-          }
-          @keyframes fly-plane-rtl {
-            0%   { transform: translateX(102vw); opacity: 0; }
-            3%   { opacity: 1; }
-            95%  { opacity: 1; }
-            100% { transform: translateX(-100px); opacity: 0; }
-          }
         `}</style>
 
-        {/* moon */}
-        <div className="absolute right-[6%] top-[3.5%] w-24 h-24 sm:w-36 sm:h-36 md:w-44 md:h-44 lg:w-52 lg:h-52">
-          <div
-            className="absolute inset-0 w-[144%] h-[144%] -left-[22%] -top-[22%] rounded-full pointer-events-none"
-            style={{
-              background: "radial-gradient(circle at center, rgba(255,250,230,0.35) 0%, rgba(255,250,230,0.08) 40%, rgba(255,250,230,0) 70%)",
-              filter: "blur(18px)",
-              animation: "moon-halo 6s ease-in-out infinite"
-            }}
-          />
-          <img
-            src={moon}
-            alt="moon"
-            draggable={false}
-            className="absolute inset-0 w-full h-full pixel-perfect select-none pointer-events-none opacity-98 mix-blend-screen"
-            style={{
-              animation: "moon-pulse 4s ease-in-out infinite",
-              filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.45))"
-            }}
-          />
-        </div>
+{/* day cycle: skies stacked over the night background */}
+<div aria-hidden="true">
+  <div className="sky-layer sky-evening" />
+  <div className="sky-layer sky-afternoon" />
+  <div className="sky-layer sky-morning" />
+  <div className="sky-bodies">
+  <div className="sky-sun">
+    <img src={sun} alt="" draggable={false} className="pixel-perfect" />
+    <img src={sunset} alt="" draggable={false} className="pixel-perfect sky-sunset" />
+  </div>
+  <Moon />
+  <div className="sky-clouds absolute inset-0 overflow-hidden">
+    {CLOUDS.map((c, i) => (
+      <img
+        key={i}
+        src={cloud}
+        alt=""
+        draggable={false}
+        className="sky-cloud pixel-perfect"
+        style={{ top: c.top, width: c.width, minWidth: "110px", animationDuration: `${c.duration}s`, animationDelay: `${c.delay}s` }}
+      />
+    ))}
+  </div>
+  </div>
+</div>
+
+<Fireworks />
+<WeatherBack />
 
         {/* inner design container */}
         <div className="absolute bottom-8 left-1/2 pointer-events-none" style={innerStyle} aria-hidden="true">
           {/* buildings */}
-          {buildings.map((building, idx) => {
-            const hideClass = building.hideOnSmall ? "hidden sm:block" : "";
-            return (
-              <img
-                key={idx}
-                src={building.img}
-                alt=""
-                draggable={false}
-                className={`absolute ${building.classes} ${building.z} w-auto pixel-perfect bottom-44 sm:bottom-4 md:bottom-4 lg:bottom-2 select-none pointer-events-none sm:w-[12%] ${hideClass}`}
-              />
-            );
-          })}
+          <CitySkyline zoom={cityZoom} />
+          <Fog />
 
-          {/* balcony */}
-<div className="
-  absolute 
-  bottom-[-180px]           /* raised from -260px → -180px on mobile */
-  sm:bottom-[-170px] 
-  md:bottom-[-160px] 
-  lg:bottom-[-120px] 
-  left-0 right-0 
-  h-[460px]                 /* increased from 420px → 460px on mobile */
-  sm:h-[440px] 
-  md:h-[360px] 
-  lg:h-[360px] 
-  z-[55] 
-  overflow-hidden 
-  pointer-events-none
-">
-  <div className="flex h-full w-full">
-    {Array.from({ length: balconyCount }).map((_, i) => (
-      <img
-        key={i}
-        src={balcony}
-        alt=""
-        draggable={false}
-        className="
-          h-full 
-          scale-[2]          /* bigger on mobile */
-          sm:scale-100 
-          md:scale-[1.4] 
-          lg:scale-[1.2] 
-          pixel-perfect 
-          select-none 
-          pointer-events-none 
-          flex-shrink-0
-        "
-      />
-    ))}
-  </div>
-</div>
-
-
+          <Terrace />
 
           {/* Human - responsive with Tailwind scale */}
           <div
             className="
-              absolute left-[28%] bottom-[-14%] sm:bottom-[-4.84%] z-[60]
+              absolute left-[31.3%] bottom-[-14%] sm:bottom-[-4.84%] z-[60]
               scale-[1.25]
               sm:scale-1
               md:scale-[1]
               lg:scale-[0.8]
             "
             style={{
-              width: `${0.24 * DESIGN_WIDTH}px`,
-              height: `${0.55 * DESIGN_HEIGHT}px`,
+              width: `${humanDesignWidthPx}px`,
+              height: `${humanDesignHeightPx}px`,
               transformOrigin: "center bottom",
             }}
           >
@@ -432,9 +316,13 @@ const stars = [
               transformOrigin: "center bottom"
             }}
           >
+            <CatTree />
             <CatIdle fps={8} loop width={catDesignWidthPx} height={catDesignHeightPx} />
           </div>
         </div>
+
+        <WeatherFront />
+        <SkyControls />
       </div>
     </>
   );

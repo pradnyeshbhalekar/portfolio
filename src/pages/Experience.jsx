@@ -28,21 +28,16 @@ const Experience = () => {
         <div className="flex flex-col lg:flex-row items-start gap-4 md:gap-12">
 
           {/* LEFT — Sticky & Vertically Centered Character Scene */}
-          <div className={`w-full lg:w-2/5 xl:w-1/3 lg:h-screen lg:sticky lg:top-20 flex items-center justify-center py-2 sm:py-6 lg:py-0 anim-fade-left delay-100 ${v}`}>
+          <div className={`w-full lg:w-2/5 xl:w-1/3 lg:h-screen lg:sticky lg:top-20 flex items-center justify-center pt-16 pb-14 sm:pt-20 sm:pb-6 lg:py-0 anim-fade-left delay-100 ${v}`}>
             <div className="relative flex items-end">
               {/* Laptop */}
-              <div className="relative transform scale-[1.4] sm:scale-[2.2] md:scale-[2.8] lg:scale-[3]">
+              <div className="relative transform scale-[2] sm:scale-[2.2] md:scale-[2.8] lg:scale-[3]">
                 <Laptop />
 
                 {/* Cat on the desk — inside the scaled scene so it keeps the same size and spot at every breakpoint */}
-                <div className="hidden sm:block absolute left-[56px] top-[38px] w-max origin-top-left scale-[0.3]">
+                <div className="absolute left-[56px] top-[38px] w-max origin-top-left scale-[0.3]">
                   <CatSleep />
                 </div>
-              </div>
-
-              {/* Phones: the scene is too small for a Skills-sized cat on the desk, so it naps on the floor beside it */}
-              <div className="sm:hidden ml-[20px] translate-y-[26px]">
-                <CatSleep width={88} height={72} />
               </div>
             </div>
           </div>

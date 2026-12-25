@@ -1,0 +1,117 @@
+/* One day shared by every sky layer: night → morning → afternoon → evening → night.
+   Nothing plays by itself: the animations are paused, and SkyControls sets --sky-at (0–1, midnight to
+   midnight) from the visitor's clock, which moves them all to that point together. */
+.sky-layer, .sky-night, .sky-sun, .sky-sunset, .sky-clouds, .city-layer, .sky-moon {
+  animation: 64s linear infinite both paused;
+  animation-delay: calc(var(--sky-at, 0) * -64s);
+}
+/* stops short of the bottom so the strip under the ledge stays dark */
+.sky-layer { position: absolute; inset: 0 0 3rem; opacity: 0; pointer-events: none; }
+.sky-morning { background: linear-gradient(to bottom, #3a479f 0%, #8794e2 40%, #e6b8dc 74%, #ffcfb4 100%); animation-name: sky-morning; }
+.sky-afternoon { background: linear-gradient(to bottom, #3347ad 0%, #6480e6 42%, #a5b8fa 80%, #d3dcff 100%); animation-name: sky-afternoon; }
+.sky-evening { background: linear-gradient(to bottom, #1e1b4b 0%, #4b2f86 38%, #a94f96 70%, #f28d7d 100%); animation-name: sky-evening; }
+.sky-night     { animation-name: sky-night; }
+/* the same city lit four ways, faded in step with the matching sky; window lights sit on top */
+.city-layer     { position: absolute; inset: 0; width: 100%; height: 100%; }
+.city-evening, .city-afternoon, .city-morning { opacity: 0; }
+.city-evening   { animation-name: sky-evening; }
+.city-afternoon { animation-name: sky-afternoon; }
+.city-morning   { animation-name: sky-morning; }
+.city-snow       { opacity: 0; }
+.sky-moon       { animation-name: sky-moon, sky-moon-show; }
+/* solid indigo-grey cover: arrives quickly so the sun never shows through half-clear cloud */
+.storm-clouds   { opacity: min(1, calc(var(--gloom, 0) * 1.7)); }
+.storm-clouds img { filter: brightness(0.36) sepia(1) hue-rotate(200deg) saturate(1.4); }
+.sky-bodies     { position: absolute; inset: 0; opacity: calc(1 - 1.4 * var(--gloom, 0)); } /* sun, moon and fair-weather clouds hide behind the storm */
+.sky-clouds    { opacity: 0; pointer-events: none; animation-name: sky-clouds; }
+.sky-sun       { position: absolute; left: 0; top: 0; width: clamp(64px, 8vw, 120px); opacity: 0; pointer-events: none;
+                 animation-name: sky-sun, sky-sun-show; }
+.sky-sun img   { position: relative; display: block; width: 100%; }
+.sky-sun .sky-sunset { position: absolute; inset: 0; opacity: 0; animation-name: sky-sunset; }
+.sky-cloud     { position: absolute; animation: cloud-drift linear infinite; }
+
+@keyframes sky-morning   { 0%, 17% { opacity: 0; } 25%, 38% { opacity: 1; } 47%, 100% { opacity: 0; } }
+@keyframes sky-afternoon { 0%, 17% { opacity: 0; } 25%, 62% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@keyframes sky-evening { 0%, 17% { opacity: 0; } 25%, 83% { opacity: 1; } 93%, 100% { opacity: 0; } }
+/* moon, stars and shooting stars */
+@keyframes sky-night { 0%, 16% { opacity: 1; } 23%, 85% { opacity: 0; } 95%, 100% { opacity: 1; } }
+@keyframes sky-clouds { 0%, 20% { opacity: 0; } 30% { opacity: 0.7; } 45%, 62% { opacity: 0.95; } 76% { opacity: 0.5; } 90%, 100% { opacity: 0; } }
+/* one arc: up from behind the city on the left, overhead at midday, fully down behind it on the
+   right by 84% while the sky still glows. It is hidden below the ledge for the jump back at night. */
+@keyframes sky-sun {
+  0%, 18% { transform: translate(3.0vw, 82.0vh) scale(1.20); }
+  20% { transform: translate(3.2vw, 64.5vh) scale(1.17); }
+  22% { transform: translate(3.7vw, 55.5vh) scale(1.13); }
+  24% { transform: translate(4.7vw, 48.3vh) scale(1.10); }
+  26% { transform: translate(5.9vw, 42.2vh) scale(1.07); }
+  28% { transform: translate(7.6vw, 36.9vh) scale(1.03); }
+  30% { transform: translate(9.5vw, 32.2vh) scale(1.00); }
+  32% { transform: translate(11.8vw, 28.0vh) scale(1.00); }
+  34% { transform: translate(14.3vw, 24.4vh) scale(1.00); }
+  36% { transform: translate(17.2vw, 21.1vh) scale(1.00); }
+  38% { transform: translate(20.2vw, 18.3vh) scale(1.00); }
+  40% { transform: translate(23.5vw, 16.0vh) scale(1.00); }
+  42% { transform: translate(27.0vw, 14.0vh) scale(1.00); }
+  44% { transform: translate(30.6vw, 12.4vh) scale(1.00); }
+  46% { transform: translate(34.3vw, 11.2vh) scale(1.00); }
+  48% { transform: translate(38.2vw, 10.4vh) scale(1.00); }
+  50% { transform: translate(42.0vw, 10.0vh) scale(1.00); }
+  52% { transform: translate(46.0vw, 10.0vh) scale(1.00); }
+  54% { transform: translate(49.8vw, 10.4vh) scale(1.00); }
+  56% { transform: translate(53.7vw, 11.2vh) scale(1.00); }
+  58% { transform: translate(57.4vw, 12.4vh) scale(1.00); }
+  60% { transform: translate(61.0vw, 14.0vh) scale(1.00); }
+  62% { transform: translate(64.5vw, 16.0vh) scale(1.00); }
+  64% { transform: translate(67.8vw, 18.3vh) scale(1.00); }
+  66% { transform: translate(70.8vw, 21.1vh) scale(1.01); }
+  68% { transform: translate(73.7vw, 24.4vh) scale(1.04); }
+  70% { transform: translate(76.2vw, 28.0vh) scale(1.07); }
+  72% { transform: translate(78.5vw, 32.2vh) scale(1.11); }
+  74% { transform: translate(80.4vw, 36.9vh) scale(1.14); }
+  76% { transform: translate(82.1vw, 42.2vh) scale(1.17); }
+  78% { transform: translate(83.3vw, 48.3vh) scale(1.20); }
+  80% { transform: translate(84.3vw, 55.5vh) scale(1.24); }
+  82% { transform: translate(84.8vw, 64.5vh) scale(1.27); }
+  84%, 100% { transform: translate(85.0vw, 82.0vh) scale(1.30); }
+}
+@keyframes sky-sun-show { 0%, 17.9% { opacity: 0; } 18%, 84% { opacity: 1; } 84.1%, 100% { opacity: 0; } }
+@keyframes sky-sunset { 0%, 26% { opacity: 1; } 40%, 60% { opacity: 0; } 74%, 100% { opacity: 1; } }
+/* rises on the left after sunset, highest around midnight, sets on the right before dawn */
+@keyframes sky-moon {
+  0% { transform: translate(-18.9vw, 0.7vh); }
+  2% { transform: translate(-14.7vw, 0.0vh); }
+  4% { transform: translate(-11.0vw, 0.7vh); }
+  6% { transform: translate(-7.6vw, 2.6vh); }
+  8% { transform: translate(-4.6vw, 5.9vh); }
+  10% { transform: translate(-2.0vw, 10.6vh); }
+  12% { transform: translate(0.1vw, 16.5vh); }
+  14% { transform: translate(1.8vw, 23.8vh); }
+  16% { transform: translate(3.0vw, 32.7vh); }
+  18% { transform: translate(3.8vw, 43.8vh); }
+  86% { transform: translate(-54.4vw, 43.8vh); }
+  88% { transform: translate(-48.9vw, 32.7vh); }
+  90% { transform: translate(-43.4vw, 23.8vh); }
+  92% { transform: translate(-38.1vw, 16.5vh); }
+  94% { transform: translate(-33.0vw, 10.6vh); }
+  96% { transform: translate(-28.0vw, 5.9vh); }
+  98% { transform: translate(-23.3vw, 2.6vh); }
+  100% { transform: translate(-18.9vw, 0.7vh); }
+  20% { transform: translate(4.0vw, 62.0vh); }
+  21%, 84% { transform: translate(-60.0vw, 62.0vh); }
+}
+/* always solid: it comes up from behind the buildings and goes down behind them */
+@keyframes sky-moon-show { 0%, 20% { opacity: 1; } 20.1%, 84% { opacity: 0; } 84.1%, 100% { opacity: 1; } }
+@keyframes cloud-drift { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
+
+/* the day itself only follows the clock, so it stays; just the clouds stop drifting */
+@media (prefers-reduced-motion: reduce) {
+  .sky-cloud { animation: none; }
+}
+
+.sky-controls { position: absolute; right: 24px; bottom: 10px; z-index: 70; display: flex; gap: 6px; font-size: 14px; line-height: 1; color: #e4e7ff; }
+.sky-controls > * { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; background: #1b1e3a; border: 2px solid #4a5088; }
+.sky-controls time { min-width: 92px; justify-content: center; }
+.sky-controls button { cursor: pointer; touch-action: manipulation; } /* quick taps on a phone are clicks, not a zoom */
+.sky-controls button:hover { background: #2b3060; border-color: #a5b4fc; }
+.sky-controls button:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+@media (max-width: 640px) { .sky-controls { right: 12px; bottom: 12px; font-size: 12px; } .sky-controls > * { height: 40px; padding: 0 10px; } .sky-controls time { min-width: 78px; } }
