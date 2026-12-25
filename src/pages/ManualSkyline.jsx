@@ -316,8 +316,11 @@ const stars = [
               transformOrigin: "center bottom"
             }}
           >
-            <CatTree />
-            <CatIdle fps={8} loop width={catDesignWidthPx} height={catDesignHeightPx} />
+            {/* smaller on laptops and up, shrunk towards the foot of the tree so it stays on the floor */}
+            <div className="origin-[4px_146px] lg:scale-[0.72]">
+              <CatTree />
+              <CatIdle fps={8} loop width={catDesignWidthPx} height={catDesignHeightPx} />
+            </div>
           </div>
         </div>
 
