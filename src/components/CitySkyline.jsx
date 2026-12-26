@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { CITY_H, CITY_W, buildCity, guestStep, isLit, paintPeople, paintPhase, paintSnow, paintWindow, rollDay } from "./skylineCity";
+import { CITY_H, CITY_W, buildCity, guestStep, isLit, paintParty, paintPartyGlow, paintPeople, paintPhase, paintSnow, paintWindow, partiesAt, rollDay } from "./skylineCity";
 import { CYCLE_MS, SEED, motionTime, skyTime, weatherAt } from "./skyClock";
 
 const PHASES = ["night", "evening", "afternoon", "morning"];
@@ -20,16 +20,24 @@ export default function CitySkyline({ zoom = 1 }) {
     const windows = city.windows.filter((w) => w && w.pixels.length);
     const state = new Array(windows.length).fill(-1); // -1 dark, otherwise where the person inside stands
     const peopleCtx = people.getContext("2d");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let beat = 0, today = null;
     const tick = () => {
       const time = skyTime(), motion = motionTime(), weather = weatherAt(time);
       const p = (time % CYCLE_MS) / CYCLE_MS, day = Math.floor(time / CYCLE_MS);
       if (day !== today) rollDay(city, (today = day), SEED);
+      const parties = partiesAt(city, day, p);
       windows.forEach((w, i) => {
+        if (parties.has(w)) { paintParty(city, w, ctx, still ? 0 : motion, parties.get(w)); state[i] = null; return; } // null: repaint once it is over
         const next = !isLit(w, p) && weather.gloom < w.gloom ? -1 : w.guest ? guestStep(w, motion) : 0;
-        if (next !== state[i]) paintWindow(city, w, (state[i] = next) >= 0, ctx, next);
+        if (next === state[i]) return;
+        if (state[i] === null) paintWindow(city, w, false, ctx); // clear the disco colours first
+        paintWindow(city, w, (state[i] = next) >= 0, ctx, next);
       });
-      if (beat++ % 2 === 0) paintPeople(city, p, motion, peopleCtx, Math.max(weather.rain, weather.snow * 0.2));
+      if (beat++ % 2 === 0) {
+        paintPeople(city, p, motion, peopleCtx, Math.max(weather.rain, weather.snow * 0.2));
+        paintPartyGlow(city, parties, peopleCtx, still ? 0 : motion);
+      }
       snow.style.opacity = weather.settled;
     };
     tick();

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import cloud from "../assets/sky/cloud.png";
-import { motionTime, skyTime, weatherAt } from "./skyClock";
+import { CYCLE_MS, motionTime, skyTime, weatherAt } from "./skyClock";
 import { paintBack, paintFog, paintFront } from "./weatherArt";
 import { paintFireworks } from "./fireworksArt";
 import { CITY_H, CITY_W } from "./skylineCity";
+import { paintCouple } from "./hiddenCouple";
 import "./CityWindow.css";
 
 const DROP = 30; // sets the city lower in the glass, its feet behind the balcony
@@ -124,6 +125,7 @@ export default function CityWindow() {
         if (alpha > 0.01) { ctx.globalAlpha = alpha; ctx.drawImage(layer, -left, -top); }
       });
       ctx.globalAlpha = 1;
+      paintCouple(ctx, left, top, (skyTime() % CYCLE_MS) / CYCLE_MS, time, still);
       paintStreet(ctx, w, h, Math.max(night, opacity(one(".city-evening")) * (1 - opacity(one(".city-afternoon"))) * (1 - opacity(one(".city-morning"))) * 0.8), Math.max(opacity(one(".city-afternoon")), opacity(one(".city-morning"))));
       if (!still) { units(2); paintFog(ctx, w / 2, h / 2, now, time); paintFront(ctx, w / 2, h / 2, now, time); }
       units(1); ctx.globalAlpha = 1;

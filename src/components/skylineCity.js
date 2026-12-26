@@ -567,10 +567,10 @@ export function guestStep(w, time) {
   const room = w.w - 4, u = Math.sin((time / g.period) * 6.28 + g.phase) * 1.5;
   return Math.round(((Math.max(-1, Math.min(1, u)) + 1) / 2) * room);
 }
-const CAT = ["#.#.", "###.", "###.", "####"];
+const CAT = ["#.#", "###", "###"]; // under half a person's height
 function inGuest(w, x, y, step) {
   const g = w.guest, dx = x - w.x, up = w.y + w.h - 1 - y;
-  if (g.cat) { const row = 3 - up; return row >= 0 && (CAT[row][dx - 1] === "#" || (step === 1 && row === 2 && dx === 4)); }
+  if (g.cat) { const row = 2 - up; return row >= 0 && (CAT[row][dx - 1] === "#" || (step === 1 && row === 1 && dx === 4)); }
   const tall = Math.min(w.h - 1, 7), body = (at) => { const i = dx - at; return up < tall && (up >= tall - 2 ? i === 1 || i === 2 : i >= 0 && i <= 3); };
   return body(step) || (g.pair && body(w.w - 5 - Math.floor(step / 3)));
 }
@@ -587,4 +587,82 @@ export function paintWindow(city, w, lit, ctx, step = 0) {
     }
   }
   ctx.globalAlpha = 1;
+}
+
+/* ───────── parties ───────── */
+const DISCO = ["#ff5fb4", "#4fe3f5", "#8b6bff", "#ffd36b"];
+const FIRST_NIGHT = 20000; // counted from here (October 2024), in days since 1970
+// How many buildings have a party on: a few on weekdays, lots on Friday and Saturday, some on Sunday
+function partyCount(night) {
+  const weekday = (night + 4) % 7, r = rng(night * 6397 + 5)(); // 0 is Sunday
+  if (weekday === 5) return 5 + Math.floor(r * 2);
+  if (weekday === 6) return 5; // with Friday's six that is all 11 host buildings, so none repeats
+  if (weekday === 0) return 3 + Math.floor(r * 2);
+  return r < 0.15 ? 0 : r < 0.65 ? 1 : 2;
+}
+// The night's parties, the same for every visitor. Buildings take turns, so none hosts two nights running.
+function planParties(city, night) {
+  if (!city.hosts) {
+    const r = rng(404), hosts = new Map();
+    for (const w of city.windows) {
+      if (!w || w.side || !(w.w >= 5 && w.h >= 5 && w.w * w.h >= 35) || w.y > 225 || w.pixels.length < w.w * w.h * 0.6) continue;
+      const b = city.building[w.pixels[0]];
+      hosts.set(b, [...(hosts.get(b) || []), w]);
+    }
+    city.hosts = [...hosts.values()].map((windows) => [r(), windows]).sort((a, b) => a[0] - b[0]).map(([, windows]) => windows);
+  }
+  let turn = 0;
+  for (let n = FIRST_NIGHT; n < night; n++) turn += partyCount(n);
+  const r = rng(night * 4099 + 9), weekday = (night + 4) % 7, big = weekday === 5 || weekday === 6, parties = [];
+  for (let k = 0; k < partyCount(night); k++) {
+    const rooms = [...city.hosts[(turn + k) % city.hosts.length]];
+    const many = 1 + Math.floor(r() * (big ? 4 : 2.4)); // several rooms of one building can be at it
+    for (let j = 0; j < many && rooms.length; j++) {
+      const [w] = rooms.splice(Math.floor(r() * rooms.length), 1);
+      parties.push({ w, from: 0.94 + r() * 0.035, to: (big ? 1.06 : 1.02) + r() * 0.04, phase: Math.floor(r() * 40) });
+    }
+  }
+  return parties;
+}
+// Parties on right now: 8 pm or so until midnight-ish on weekdays, until about 3 am on Friday and Saturday
+export function partiesAt(city, day, p) {
+  const night = p < 0.5 ? day - 1 : day, q = p < 0.5 ? p + 1 : p; // the small hours belong to the evening before
+  if (q < 0.94) return new Map();
+  if (city.partyNight !== night) { city.partyNight = night; city.parties = planParties(city, night); }
+  return new Map(city.parties.filter(({ from, to }) => q >= from && q < to).map(({ w, phase }) => [w, phase]));
+}
+// Disco lights: the whole room is one colour at a time
+const discoColor = (time, phase) => DISCO[(Math.floor(time / 700) + phase) % DISCO.length];
+export function paintParty(city, w, ctx, time, phase) {
+  ctx.fillStyle = discoColor(time, phase);
+  for (const i of w.pixels) {
+    const x = i % CITY_W, y = Math.floor(i / CITY_W);
+    ctx.clearRect(x, y, 1, 1);
+    ctx.globalAlpha = 1 - city.depth[i] * 0.4;
+    ctx.fillRect(x, y, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+// The same colour spilling onto the walls around the flat, fading with distance. Goes underneath whatever
+// is on the canvas already, so call it right after paintPeople, which wipes the last frame.
+const SPILL = 9;
+export function paintPartyGlow(city, parties, ctx, time) {
+  ctx.globalCompositeOperation = "destination-over";
+  for (const [w, phase] of parties) {
+    if (!w.spill) {
+      w.spill = [];
+      const own = city.building[w.pixels[0]];
+      for (let y = Math.max(0, w.y - SPILL); y < Math.min(CITY_H, w.y + w.h + SPILL); y++) {
+        for (let x = Math.max(0, w.x - SPILL); x < Math.min(CITY_W, w.x + w.w + SPILL); x++) {
+          const i = y * CITY_W + x;
+          if (city.building[i] !== own || city.mat[i] >= GLASS) continue; // walls, sills and railings of this building only
+          const away = Math.hypot(Math.max(w.x - x, 0, x - w.x - w.w + 1), Math.max(w.y - y, 0, y - w.y - w.h + 1));
+          if (away <= SPILL) w.spill.push([x, y, 0.6 * (1 - away / (SPILL + 1)) ** 1.5 * (1 - city.depth[i] * 0.4)]);
+        }
+      }
+    }
+    ctx.fillStyle = discoColor(time, phase);
+    for (const [x, y, alpha] of w.spill) { ctx.globalAlpha = alpha; ctx.fillRect(x, y, 1, 1); }
+  }
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
 }
