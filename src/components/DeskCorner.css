@@ -1,5 +1,13 @@
 /* Floor lamp and plant either side of the desk. Units match the 100 x 100 laptop scene. */
 .dc-art { position: absolute; left: -26px; top: 0; width: 146px; height: 100px; overflow: visible; pointer-events: none; }
 /* a faint warmth over the room, with no visible source, beam or edge */
-.dc-warm { position: absolute; left: -84px; top: -40px; width: 180px; height: 160px; pointer-events: none; mix-blend-mode: screen;
+.dc-warm { transition: opacity 0.2s ease; position: absolute; left: -84px; top: -40px; width: 180px; height: 160px; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(closest-side, rgba(255, 176, 90, 0.11) 0%, rgba(255, 170, 84, 0.075) 35%, rgba(255, 165, 80, 0.025) 70%, transparent 100%); }
+.dc-lit { transition: opacity 0.2s ease; }
+.dc-off .dc-lit, .dc-off .dc-warm { opacity: 0; }
+/* the whole lamp is the switch; pressing it tugs the cord */
+.dc-switch { position: absolute; left: -27px; top: 5px; width: 26px; height: 86px; cursor: pointer; border-radius: 2px; -webkit-tap-highlight-color: transparent; }
+.dc-switch:focus-visible { outline: 1px solid #a5b4fc; }
+.dc-cord { transition: transform 0.12s ease; }
+.no-select:has(> .dc-switch:active) .dc-cord { transform: translateY(2px); }
+@media (prefers-reduced-motion: reduce) { .dc-lit, .dc-warm, .dc-cord { transition: none; } }
