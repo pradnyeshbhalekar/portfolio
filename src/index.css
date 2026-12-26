@@ -33,8 +33,18 @@ body {
   font-family: 'Space Grotesk', sans-serif;
 }
 
+/* only reading text can be highlighted; otherwise Safari paints whole sections blue around it */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+p, li, h2:not(.font-arcade), h3 {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* artwork is scenery: it can't be highlighted or dragged (Safari needs the -webkit- lines) */
-img, canvas, svg, .no-select, .no-select * {
+img, canvas, svg, .no-select, .no-select *, .select-none * {
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
