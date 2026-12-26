@@ -235,7 +235,7 @@ function balconyCondo(c, x, w, h, color, accent) {
 /* ───────── offices ───────── */
 function glassTower(c, x, w, h, color, { slant = 0, mast = 0 } = {}) {
   const frame = hex(color), top = CITY_H - h, side = 12;
-  if (mast) { c.rect(x + 14, top - mast, 1, mast, hex("#b9c2cc")); c.rect(x + 13, top - Math.floor(mast / 2), 3, 1, hex("#b9c2cc")); c.win(x + 14, top - mast - 1, 1, 1, "beacon"); }
+  if (mast) { c.rect(x + 14, top - mast, 1, mast + Math.floor((14 / w) * slant), hex("#b9c2cc")); c.rect(x + 13, top - Math.floor(mast / 2), 3, 1, hex("#b9c2cc")); c.win(x + 14, top - mast - 1, 1, 1, "beacon"); }
   for (let i = 0; i < w; i++) {
     const cut = Math.floor((i / w) * slant);
     c.rect(x + i, top + cut, 1, h - cut, frame, i >= w - side ? SIDE : WALL);

@@ -7,7 +7,8 @@ import { CITY_H, CITY_W } from "./skylineCity";
 import { paintCouple } from "./hiddenCouple";
 import "./CityWindow.css";
 
-const DROP = 30; // sets the city lower in the glass, its feet behind the balcony
+const DROP = 8; // sets the city a little lower in the glass, with the rooftops still clear of the TV
+const FROM = 68; // the view starts at the clock tower, so the landmarks fall in the gaps around the sofa and TV
 const SKIES = { // the same colours as DaySky.css
   evening: ["#1e1b4b", "#4b2f86", "#a94f96", "#f28d7d"],
   afternoon: ["#3347ad", "#6480e6", "#a5b8fa", "#d3dcff"],
@@ -119,7 +120,7 @@ export default function CityWindow() {
         if (now.gloom && storm.width) STORM.forEach(([x, y, width]) => put(storm, x * w + width / 2, y + width / 5, width, Math.min(1, now.gloom * 1.7)));
       }
 
-      const left = Math.round((CITY_W - w) / 2), top = -DROP;
+      const left = Math.min(FROM, Math.round((CITY_W - w) / 2)), top = -DROP;
       all("canvas.city-layer").forEach((layer) => { // drawn in the page's own order: four times of day, snow, lights, people
         const alpha = opacity(layer);
         if (alpha > 0.01) { ctx.globalAlpha = alpha; ctx.drawImage(layer, -left, -top); }

@@ -4,7 +4,7 @@ import { CYCLE_MS, SEED, motionTime, skyDate, skyTime, weatherAt } from "./skyCl
 
 const PHASES = ["night", "evening", "afternoon", "morning"];
 
-export default function CitySkyline({ zoom = 1 }) {
+export default function CitySkyline({ zoom = 1, shift = 0 }) {
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function CitySkyline({ zoom = 1 }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="absolute z-50 pointer-events-none" style={{ left: "-20px", bottom: 0, width: "1440px", height: "660px", transform: `scale(${zoom})`, transformOrigin: "50% calc(100% - 160px)" }}>
+    <div ref={rootRef} className="absolute z-50 pointer-events-none" style={{ left: "-20px", bottom: 0, width: "1440px", height: "660px", transform: `translateX(${shift}px) scale(${zoom})`, transformOrigin: "50% calc(100% - 160px)" }}>
       {[...PHASES, "snow", "lights", "people"].map((name) => (
         <canvas key={name} width={CITY_W} height={CITY_H} className={`city-layer city-${name} pixel-perfect`} />
       ))}

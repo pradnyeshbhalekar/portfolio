@@ -139,7 +139,13 @@ const stars = [
   // On tall, narrow screens the whole city would be a thin strip under an empty sky, so zoom
   // it in (from the ledge up) until the tallest tower reaches about 45% of the screen height.
   const TOWER_ABOVE_LEDGE = 427;
-  const cityZoom = Math.min(2.4, Math.max(1, (vh * 0.45) / (TOWER_ABOVE_LEDGE * scale)));
+  // But keep enough of it in view for the best stretch, from the clock tower to the tallest tower, and
+  // slide the city over so that stretch is what a phone shows. Wide screens show it all, centred.
+  const STRETCH = [68, 376], CITY_MIDDLE = 360; // in the drawing's own pixels, each 2 design pixels wide
+  const widestZoom = vw / (2 * scale * (STRETCH[1] - STRETCH[0]));
+  const cityZoom = Math.min(2.4, Math.max(1, Math.min(widestZoom, (vh * 0.45) / (TOWER_ABOVE_LEDGE * scale))));
+  const halfView = vw / (4 * scale * cityZoom);
+  const cityShift = Math.max(0, CITY_MIDDLE - halfView - STRETCH[0]) * 2 * cityZoom;
 
   const innerStyle = {
     width: `${DESIGN_WIDTH}px`,
@@ -284,7 +290,7 @@ const stars = [
         {/* inner design container */}
         <div className="absolute bottom-8 left-1/2 pointer-events-none" style={innerStyle} aria-hidden="true">
           {/* buildings */}
-          <CitySkyline zoom={cityZoom} />
+          <CitySkyline zoom={cityZoom} shift={cityShift} />
           <Fog />
 
           <Terrace />

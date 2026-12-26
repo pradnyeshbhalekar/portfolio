@@ -5,7 +5,7 @@
 .cw-frame:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
 .cw-view { position: absolute; left: 0; top: 0; width: calc(100% / var(--cw-zoom)); height: calc(100% / var(--cw-zoom)); transform: scale(var(--cw-zoom)); transform-origin: 0 0; image-rendering: pixelated; --cw-zoom: 1; }
 /* the room is dimmer than outside, so whoever sits in front stands out */
-.cw-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(17, 24, 39, 0.28); }
+.cw-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(17, 24, 39, 0.16); }
 .cw-sash { position: absolute; top: 0; bottom: 0; width: calc(50% + 3px); border: 4px solid #232738; box-shadow: inset 0 0 0 1px #4a5175, 0 0 0 1px #10121d; }
 .cw-fixed { left: 0; }
 .cw-slider { right: 0; transition: transform 0.9s steps(24); }
@@ -27,6 +27,6 @@
 /* the room itself: the PS5 scene stands on the floor in front of the window */
 .cw-room { position: relative; width: 100%; height: 345px; }
 .cw-scene { position: absolute; left: 50%; bottom: 73px; transform: translateX(-50%); pointer-events: none; }
-@media (min-width: 1024px) { .cw-room { height: 460px; } .cw-scene { bottom: 116px; } .cw-view { --cw-zoom: 2; } }
+@media (min-width: 1024px) { .cw-room { height: 460px; } .cw-scene { bottom: 116px; } .cw-view { --cw-zoom: 1.5; } }
 @media (min-width: 1280px) { .cw-room { height: 540px; } .cw-scene { bottom: 140px; } }
 @media (prefers-reduced-motion: reduce) { .cw-slider { transition: none; } }

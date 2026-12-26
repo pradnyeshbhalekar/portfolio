@@ -1,6 +1,6 @@
 // Easter egg: two people slow dancing in one lit flat after sunset. They are painted only into the
 // window by the PS5; the same flat on the home page never shows them.
-const FLAT = { x: 228, y: 158, w: 5, h: 6 }; // a small window of the front balcony block in skylineCity.js
+const FLAT = { x: 228, y: 119, w: 5, h: 6 }; // a top-floor window, clear of the TV, of the front balcony block in skylineCity.js
 const ROUND = 15000; // one dance, in ms
 const SWAY = [[".....", ".#.#.", "#####", "##.##", "##.##", "#..##"], [".....", "#.#..", "#####", "##.##", "##.##", "##..#"]];
 const KISS = [".....", ".##..", "####.", "####.", "####.", "#..#."];
