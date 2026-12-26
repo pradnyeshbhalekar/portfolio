@@ -66,27 +66,25 @@ export function dice(day, salt) {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-/* Each day rolls its own weather, at its own time and for its own length. Rain is rare and never two days running.
+/* Each day rolls its own weather, at its own time and for its own length. Rain comes about one day in seven; snow is rarer still.
    Within a day: .17–.25 sunrise · .47–.62 afternoon · .70–.83 sunset · .93–1.17 night */
-const RAIN = 0.1;
+const RAIN = 0.15, SNOW = 0.045, FOG = 0.12, CLOUD = 0.14; // chance of each; the other days stay clear
 const rolled = new Map();
 function spellsFor(day) {
   if (rolled.has(day)) return rolled.get(day);
   const roll = dice(day, 1), between = (a, b, salt) => a + dice(day, salt) * (b - a);
   let spells = [];
   if (roll < RAIN) {
-    if (dice(day - 1, 1) >= RAIN) {
-      const from = day + between(0.25, 0.68, 2), to = from + between(0.14, 0.26, 3), heavy = dice(day, 4) < 0.4;
-      spells = [{ from, to, rain: heavy ? 1 : 0.75, gloom: heavy ? 1 : 0.7, storm: heavy ? 1 : 0 }];
-      if (to < day + 0.6) spells.push({ from: to - 0.02, to: to + 0.12, rainbow: 1 }); // the sun is still up
-    }
-  } else if (roll < 0.22) {
-    const from = day + between(0.13, 0.22, 2);
-    spells = [{ from, to: from + between(0.14, 0.26, 3), fog: 1, gloom: 0.15 }];
-  } else if (roll < 0.32) {
+    const from = day + between(0.25, 0.68, 2), to = from + between(0.14, 0.26, 3), heavy = dice(day, 4) < 0.4;
+    spells = [{ from, to, rain: heavy ? 1 : 0.75, gloom: heavy ? 1 : 0.7, storm: heavy ? 1 : 0 }];
+    if (to < day + 0.6) spells.push({ from: to - 0.02, to: to + 0.12, rainbow: 1 }); // the sun is still up
+  } else if (roll < RAIN + SNOW) {
     const from = day + between(0.2, 0.6, 2);
     spells = [{ from, to: from + between(0.25, 0.45, 3), snow: 1, gloom: 0.45 }];
-  } else if (roll < 0.46) {
+  } else if (roll < RAIN + SNOW + FOG) {
+    const from = day + between(0.13, 0.22, 2);
+    spells = [{ from, to: from + between(0.14, 0.26, 3), fog: 1, gloom: 0.15 }];
+  } else if (roll < RAIN + SNOW + FOG + CLOUD) {
     const from = day + between(0.25, 0.55, 2);
     spells = [{ from, to: from + between(0.12, 0.25, 3), gloom: between(0.25, 0.5, 4) }];
   }

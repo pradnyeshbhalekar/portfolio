@@ -28,6 +28,7 @@ class City {
     this.building = new Uint8Array(n);
     this.b = 0;
     this.windows = [null];
+    this.cranes = []; // masts only; paintCranes draws the arms
     this.spots = []; // places on balconies and roofs where someone can stand
     this.d = 0;
     this.rand = rng(11);
@@ -324,7 +325,7 @@ function clockTower(c, x, w, h, color) {
   for (let j = -10; j <= 10; j++) for (let i = -10; i <= 10; i++) if (i * i + j * j <= 104) c.px(cx + i - 1, top + 17 + j, hex("#6b5846"));
   const id = c.windows.length; c.windows.push({ kind: "sign", color: "#fff3cf", pixels: [] });
   for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (i * i + j * j <= 68) c.px(cx + i - 1, top + 17 + j, [246, 238, 216], WALL, id);
-  c.rect(cx - 1, top + 11, 1, 7, hex("#3a3036")); c.rect(cx - 1, top + 17, 5, 1, hex("#3a3036"));
+  c.clock = { x: cx - 1, y: top + 17 }; // paintClock adds the hands
   for (let y = top + 40; y < CITY_H; y += 20) { c.win(x + 6, y, 4, 11, "home", { shape: "arch" }); c.win(x + 15, y, 4, 11, "home", { shape: "arch" }); }
 }
 const FONT = { H: "101101111101101", O: "111101101101111", T: "111010010010010", E: "111100110100111", L: "100100100100111" };
@@ -381,6 +382,7 @@ function tvTower(c, cx, h, color) { // a needle with a round lookout deck
   const pod = [5, 8, 10, 10, 10, 9, 7, 4], at = 34;
   outline(c, cx, h, (j) => { const w = j < 12 ? 0.5 : j >= at && j < at + pod.length ? pod[j - at] : j > at + 16 && j < at + 20 ? 5 : 1.5 + Math.max(0, (j - 70) / 100) ** 2 * 9; return [-w, w]; }, color);
   c.win(cx - 9, CITY_H - h + at + 3, 18, 2, "sign", { color: NEON.pink });
+  c.deck = c.windows[c.windows.length - 1]; // paintDeck sends lights round it
   mast(c, cx, CITY_H - h, 12, color);
 }
 function gherkin(c, cx, h, w, color) { // a glass bullet wrapped in spiralling lines
@@ -413,17 +415,48 @@ function pyramidTower(c, cx, h, w, color) { // one long taper to a point
 function twistTower(c, cx, h, w, color) { // sways from side to side as it climbs
   outline(c, cx, h, (j) => { const sway = Math.sin(j / 17) * 3.4; return [-w / 2 + sway, w / 2 + sway]; }, color)(5, 3, 2, 4, 4, "home");
 }
-function buildingSite(c, x, h, w, color) { // bare floors with a crane at work on top
-  const base = hex(color), dark = tone(base, 0.6), top = CITY_H - h, yellow = hex("#e8b64a"), cx = x + w - 6, jib = top - 26;
+function archTower(c, cx, h, w, color) { // a tall curved opening cut out of the top
+  outline(c, cx, h, () => [-w / 2, w / 2], color)(40, 3, 2, 4, 5);
+  const top = CITY_H - h, half = w / 2;
+  for (let j = 0; j < 30; j++) { // clear the opening back to whatever is behind it
+    const gap = Math.round((half - 3) * Math.sqrt(1 - (j / 30) ** 2));
+    for (let i = -gap; i < gap; i++) c.mat[(top + j) * CITY_W + cx + i] = c.building[(top + j) * CITY_W + cx + i] = 0;
+  }
+  c.rect(cx - half, top, w, 2, hex(color));
+}
+function cobTower(c, cx, h, color) { // round, with a scalloped balcony on every floor
+  const base = hex(color), top = CITY_H - h;
+  outline(c, cx, h, (j) => { if (j < 7) return [-5, 5]; const w = (j - 7) % 5 < 2 ? 13 : 11; return [-w, w]; }, color);
+  for (let y = top + 9; y < CITY_H - 60; y += 5) {
+    for (const [i, w] of [[-10, 2], [-7, 4], [-2, 4], [3, 4], [8, 2]]) c.win(cx + i, y, w, 3, "home");
+    c.rect(cx - 13, y + 4, 26, 1, tone(base, 0.8));
+  }
+  mast(c, cx + 2, top, 13, color);
+}
+function domeHall(c, cx, h, color) { // columns, a drum and a copper dome with a lantern
+  const stone = hex(color), copper = hex("#5fa394"), top = CITY_H - h;
+  const slice = (half, y, tall, col) => { c.rect(cx - half, y, half * 2, tall, col); c.rect(cx + Math.floor(half * 0.4), y, half - Math.floor(half * 0.4), tall, col, SIDE); };
+  slice(1, top - 27, 5, copper); slice(2, top - 22, 4, stone);
+  for (let j = 0; j < 12; j++) slice(Math.max(2, Math.round(10 * Math.sqrt(1 - ((11 - j) / 12) ** 2))), top - 18 + j, 1, copper);
+  slice(11, top - 6, 1, tone(stone, 1.15)); slice(9, top - 5, 5, stone); slice(12, top, h, stone); slice(13, top, 2, tone(stone, 1.15));
+  for (let i = -8; i < 8; i += 4) c.win(cx + i, top - 4, 2, 3, "home");
+  for (let y = top + 6; y < CITY_H - 60; y += 13) for (let i = -10; i < 9; i += 5) c.win(cx + i, y, 3, 8, "home", { shape: "arch" });
+}
+// The mast of a tower crane, from its arm at `y` down to `foot`. `lows` is how far the hook goes down on the
+// left and right, `flip` swaps which side it fetches from, and `late` (seconds) and `pace` keep cranes out of step.
+function towerCrane(c, x, y, foot, { color = "#e8b64a", reach = 30, lows = [36, 36], flip = 1, late = 0, pace = 1 } = {}) {
+  const paint = hex(color), brace = tone(paint, 0.7);
+  for (let j = y; j < foot; j++) { c.px(x - 1, j, paint); c.px(x + 2, j, paint); c.px(x + (j % 2), j, brace); }
+  c.rect(x, y - 9, 2, 9, paint);
+  c.win(x, y - 10, 1, 1, "beacon");
+  c.cranes.push({ x, y, d: c.d, color, reach, lows, flip, late, pace });
+}
+function buildingSite(c, x, h, w, color) { // bare floors, with a crane at work on top
+  const base = hex(color), dark = tone(base, 0.6), top = CITY_H - h;
   c.rect(x, top + 30, w, h - 30, base); c.rect(x + w - 6, top + 30, 6, h - 30, base, SIDE);
   for (let y = top; y < top + 30; y += 7) { c.rect(x, y, w, 2, base); for (let i = 1; i < w; i += 6) c.rect(x + i, y + 2, 1, 5, dark); }
   for (let y = top + 34; y < CITY_H - 60; y += 6) for (let i = 2; i + 3 < w - 6; i += 5) c.win(x + i, y, 3, 3, "home");
-  for (let y = jib; y < top; y++) { c.px(cx, y, yellow); c.px(cx + 3, y, yellow); c.px(cx + 1 + (y % 2), y, tone(yellow, 0.7)); }
-  c.rect(cx - 30, jib, 46, 1, yellow); c.rect(cx - 30, jib - 3, 30, 1, yellow);
-  for (let i = -29; i < 0; i += 3) c.rect(cx + i, jib - 2, 1, 2, yellow);
-  for (let i = 0; i < 8; i++) { c.px(cx + 1 - i * 2, jib - 9 + i, yellow); c.px(cx + 1 + i * 2, jib - 9 + i, yellow); }
-  c.rect(cx + 11, jib + 1, 5, 4, dark); c.rect(cx - 22, jib + 1, 1, 13, dark); c.rect(cx - 24, jib + 14, 5, 2, yellow);
-  c.win(cx + 1, jib - 10, 1, 1, "beacon");
+  towerCrane(c, x + w - 5, top - 26, top, { lows: [22, 36] });
 }
 
 export function buildCity() {
@@ -432,6 +465,15 @@ export function buildCity() {
   c.d = 0.62;
   const far = ["#8fa0b5", "#a79a9c", "#9aa8a6", "#b0a392", "#8d93ad"];
   for (let x = -8, k = 0; x < CITY_W; k++) { const w = 24 + Math.floor(r() * 20); add(farBlock, x, w, 125 + Math.floor(r() * 85), far[k % far.length]); x += w + Math.floor(r() * 8) - 3; }
+  // around the crane, far enough back for its arm to swing in front of them
+  c.d = 0.56;
+  add(domeHall, 109, 188, "#c4b49c");
+  add(archTower, 150, 240, 22, "#8a9ac0");
+  add(cobTower, 246, 256, "#c0a9a0");
+  // more cranes, at work on sites hidden behind the towers
+  add(towerCrane, 60, 74, 200, { color: "#e07a5f", reach: 24, late: 17, pace: 0.85 });
+  add(towerCrane, 391, 58, 200, { color: "#d5dbea", reach: 22, flip: -1, late: 31, pace: 1.1 });
+  add(towerCrane, 580, 62, 200, { color: "#e8b64a", reach: 28, flip: -1, late: 8, pace: 0.95 });
   // landmarks peeking out between the towers below
   c.d = 0.46;
   add(gherkin, 21, 226, 32, "#7fa3ad");
@@ -637,6 +679,73 @@ export function paintPeople(city, p, time, ctx, wet = 0) {
     dot(hand, y + (sip ? 2 : 4), who.skin); if (!sip) dot(hand, y + 3, who.shirt);
   }
   ctx.globalAlpha = 1;
+}
+
+/* ───────── clock ───────── */
+// The tower tells the sky's own time, so it follows the visitor's clock and the fast-forward button.
+export function paintClock(city, date, ctx) {
+  const { x, y } = city.clock, minutes = date.getMinutes() + date.getSeconds() / 60, hours = (date.getHours() % 12) + minutes / 60;
+  ctx.fillStyle = "#3a3036";
+  for (const [turn, length] of [[minutes / 60, 7], [hours / 12, 4]]) {
+    const a = turn * Math.PI * 2;
+    for (let k = 0; k <= length; k++) ctx.fillRect(x + Math.round(Math.sin(a) * k), y - Math.round(Math.cos(a) * k), 1, 1);
+  }
+  ctx.fillStyle = "#c9563f"; ctx.fillRect(x, y, 1, 1);
+}
+
+/* ───────── lookout deck ───────── */
+// Lamps circling the TV tower's deck: seen side on they glide across the front, slower and closer near the edges.
+export function paintDeck(city, time, ctx) {
+  const w = city.deck, half = w.w / 2, lamps = 5;
+  ctx.fillStyle = "#4a2a6e"; ctx.globalAlpha = 0.45; // dim the band so the lamps stand out
+  ctx.fillRect(w.x, w.y, w.w, w.h);
+  for (let k = 0; k < lamps; k++) {
+    const turn = (k / lamps) * Math.PI * 2 + time / 1500;
+    if (Math.cos(turn) <= 0) continue; // round the back
+    const x = Math.round(w.x + half - 1 + Math.sin(turn) * (half - 1));
+    ctx.fillStyle = NEON.pink; ctx.globalAlpha = 0.8;
+    ctx.fillRect(Math.max(w.x, x - 1), w.y, Math.min(w.x + w.w, x + 3) - Math.max(w.x, x - 1), w.h);
+    ctx.fillStyle = "#ffe3f3"; ctx.globalAlpha = 0.95; ctx.fillRect(x, w.y, 2, w.h);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ───────── crane ───────── */
+const HOUR = [[0, "night"], [0.17, "night"], [0.25, "morning"], [0.38, "morning"], [0.47, "afternoon"], [0.62, "afternoon"], [0.7, "evening"], [0.83, "evening"], [0.93, "night"], [1, "night"]];
+// One round of work: [seconds, where the arm points (1 left, -1 right), hook up 0 or down 1, carrying].
+// It fetches a load on the right, swings round, sets it down on the left and goes back for the next.
+const SHIFT = [[0, -1, 0, 0], [6, -1, 1, 0], [8, -1, 1, 1], [14, -1, 0, 1], [25, 1, 0, 1], [29, 1, 1, 1], [31, 1, 1, 0], [35, 1, 0, 0], [46, -1, 0, 0]];
+const HOOK = 8; // cable length with the hook up
+const smooth = (t) => t * t * (3 - 2 * t);
+export function paintCranes(city, p, time, ctx) {
+  for (const crane of city.cranes) paintCrane(city, crane, p, time, ctx);
+}
+function paintCrane(city, { x: cx, y: cy, d, color, reach, lows, flip, late, pace }, p, time, ctx) {
+  const k = Math.max(1, HOUR.findIndex(([at]) => at >= p)), [a, from] = HOUR[k - 1], [b, to] = HOUR[k], mix = (p - a) / (b - a);
+  const lit = (rgb) => { // the same light and haze paintPhase gives the building below it
+    const base = themed(...rgb), at = (name) => base.map((v, n) => (v * LIGHT[name].front[n] + LIGHT[name].add[n]) * (1 - d) + LIGHT[name].haze[n] * d);
+    const start = at(from), end = at(to);
+    return `rgb(${start.map((v, n) => Math.round(v + (end[n] - v) * mix)).join()})`;
+  };
+  const paint = lit(hex(color)), brace = lit(tone(hex(color), 0.7)), dark = lit(hex("#6a6258"));
+  const dot = (x, y, fill) => {
+    const i = y * CITY_W + x;
+    if (city.mat[i] && city.depth[i] < d) return; // hidden by a nearer building
+    ctx.fillStyle = fill; ctx.fillRect(x, y, 1, 1);
+  };
+  const s = ((time / 1000) * pace + late) % SHIFT[SHIFT.length - 1][0], n = SHIFT.findIndex(([at]) => at > s), [t0, way0, down0, load] = SHIFT[n - 1], [t1, way1, down1] = SHIFT[n];
+  const u = smooth((s - t0) / (t1 - t0)), low = lows[way0 * flip > 0 ? 0 : 1];
+  const drop = Math.round(HOOK + (low - HOOK) * (down0 + (down1 - down0) * u));
+  // seen side on, a turning arm shortens, points at us, then grows out the other way
+  const turn = flip * way0 * (way0 === way1 ? 1 : Math.cos(Math.PI * u)), tip = Math.round(-reach * turn), tail = Math.round((reach / 2) * turn);
+  const line = (x0, y0, x1, y1, fill) => { const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= steps; i++) dot(cx + Math.round(x0 + ((x1 - x0) * i) / steps), cy + Math.round(y0 + ((y1 - y0) * i) / steps), fill); };
+  line(0, -9, Math.round(tip * 0.7), -3, brace); line(0, -9, tail, -1, brace); // stays from the masthead
+  line(0, -3, tip, -3, paint); line(tail, 0, tip, 0, paint);
+  for (let i = 0; i <= 10; i++) line(Math.round((tip * i) / 10), -2, Math.round((tip * i) / 10), -1, brace);
+  for (let i = -2; i <= 2; i++) line(tail + i, 1, tail + i, 4, dark); // counterweight
+  const hook = Math.round(tip * 0.75);
+  line(hook, 1, hook, drop, dark); line(hook - 1, drop, hook + 1, drop, paint);
+  if (load) for (let j = 1; j <= 3; j++) line(hook - 3, drop + j, hook + 3, drop + j, j === 1 ? dark : lit(hex("#c9704a")));
 }
 
 // Where the silhouette stands right now; changes only when it takes a step

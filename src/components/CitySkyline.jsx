@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { CITY_H, CITY_W, buildCity, guestStep, isLit, paintParty, paintPartyGlow, paintPeople, paintPhase, paintSnow, paintWindow, partiesAt, rollDay } from "./skylineCity";
-import { CYCLE_MS, SEED, motionTime, skyTime, weatherAt } from "./skyClock";
+import { CITY_H, CITY_W, buildCity, guestStep, isLit, paintClock, paintCranes, paintDeck, paintParty, paintPartyGlow, paintPeople, paintPhase, paintSnow, paintWindow, partiesAt, rollDay } from "./skylineCity";
+import { CYCLE_MS, SEED, motionTime, skyDate, skyTime, weatherAt } from "./skyClock";
 
 const PHASES = ["night", "evening", "afternoon", "morning"];
 
@@ -37,6 +37,9 @@ export default function CitySkyline({ zoom = 1 }) {
       if (beat++ % 2 === 0) {
         paintPeople(city, p, motion, peopleCtx, Math.max(weather.rain, weather.snow * 0.2));
         paintPartyGlow(city, parties, peopleCtx, still ? 0 : motion);
+        paintClock(city, skyDate(), peopleCtx);
+        if (!still && (isLit(city.deck, p) || weather.gloom >= city.deck.gloom)) paintDeck(city, motion, peopleCtx);
+        paintCranes(city, p, still ? 0 : motion, peopleCtx);
       }
       snow.style.opacity = weather.settled;
     };
