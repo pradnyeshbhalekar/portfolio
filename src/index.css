@@ -101,6 +101,7 @@ img, canvas, svg, .no-select, .no-select *, .select-none * {
 .delay-600 { transition-delay: 600ms; }
 .delay-700 { transition-delay: 700ms; }
 .delay-800 { transition-delay: 800ms; }
+.delay-900 { transition-delay: 900ms; }
 
 
 /* Finlyt live cover: widgets bob gently (uses `translate` so it stacks with each widget's rotate). */

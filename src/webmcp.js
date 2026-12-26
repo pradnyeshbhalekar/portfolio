@@ -40,7 +40,7 @@ export const portfolioTools = [
     name: "get_profile",
     title: "Get profile",
     description:
-      "Get Pradnyesh Bhalekar's profile: a short bio, current role, and contact links (email, resume PDF, GitHub, LinkedIn, Instagram, X).",
+      "Get Pradnyesh Bhalekar's profile: a short bio, current role, and contact links (email, 30-minute call booking, resume PDF, GitHub, LinkedIn, Instagram, X).",
     inputSchema: { type: "object", properties: {} },
     annotations: readOnly,
     execute: async () => {

@@ -1,7 +1,7 @@
 import React from "react";
 import PS5 from "../components/PS5";
 import NowPlayingVinyl from "../components/NowPlayingVinyl";
-import { Mail, FileText, Github, Linkedin, Instagram } from "lucide-react";
+import { Mail, CalendarDays, FileText, Github, Linkedin, Instagram } from "lucide-react";
 import NowPlayingWidget from "../components/NowPlayingWidget";
 import CatIdle from "../components/CatIdle";
 import CityWindow from "../components/CityWindow";
@@ -16,6 +16,7 @@ const XIcon = ({ size = 24 }) => (
 
 const CONTACT_ICONS = {
   Email: Mail,
+  "Book a call": CalendarDays,
   Resume: FileText,
   Instagram: Instagram,
   GitHub: Github,
@@ -79,7 +80,7 @@ const AboutMe = () => {
           </p>
 
           {/* Contact icons stagger in */}
-          <div className="flex gap-6 mt-2">
+          <div className="flex flex-wrap gap-4 sm:gap-6 mt-2">
             {CONTACT_LINKS.map(({ href, label, Icon }, i) => (
               <a
                 key={label}
