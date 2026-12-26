@@ -357,12 +357,91 @@ function farBlock(c, x, w, h, color) {
   for (let y = top + 5; y < CITY_H - 60; y += gy) for (let i = 3; i + ww < w * 0.72; i += gx) c.win(x + i, y, ww, hh, r() < 0.5 ? "home" : "office");
 }
 
+/* ───────── behind the city: one of each, known by its outline ───────── */
+// Draws a tower from its outline: `span(j)` gives the left and right edge, measured from cx, `j` rows below the top.
+function outline(c, cx, h, span, color, shade = 0.3) {
+  const base = hex(color), top = CITY_H - h;
+  for (let j = 0; j < h; j++) {
+    const [l, r] = span(j).map(Math.round), dark = r - Math.floor((r - l) * shade);
+    c.rect(cx + l, top + j, dark - l, 1, base); c.rect(cx + dark, top + j, r - dark, 1, base, SIDE);
+  }
+  // rows of windows `ww` x `hh`, `gx` and `gy` apart, kept inside the outline; ww 0 is one band right across
+  return (from, ww, hh, gx, gy, kind = "office") => {
+    for (let j = from; j < h - 60; j += gy) {
+      const a = span(j), b = span(j + hh - 1), l = Math.round(Math.max(a[0], b[0])) + 1, r = Math.round(Math.min(a[1], b[1])) - 1;
+      if (!ww) { if (r - l > 3) { const cut = l + Math.floor((r - l) * 0.62); c.win(cx + l, top + j, cut - l, hh, kind); c.win(cx + cut + 1, top + j, r - cut - 1, hh, kind); } continue; }
+      const n = Math.floor((r - l + gx - ww) / gx), start = l + Math.floor((r - l - (n * gx - gx + ww)) / 2);
+      for (let k = 0; k < n; k++) c.win(cx + start + k * gx, top + j, ww, hh, kind);
+    }
+  };
+}
+const mast = (c, x, y, h, color) => { c.rect(x, y - h, 1, h, hex(color)); c.win(x, y - h - 1, 1, 1, "beacon"); };
+
+function tvTower(c, cx, h, color) { // a needle with a round lookout deck
+  const pod = [5, 8, 10, 10, 10, 9, 7, 4], at = 34;
+  outline(c, cx, h, (j) => { const w = j < 12 ? 0.5 : j >= at && j < at + pod.length ? pod[j - at] : j > at + 16 && j < at + 20 ? 5 : 1.5 + Math.max(0, (j - 70) / 100) ** 2 * 9; return [-w, w]; }, color);
+  c.win(cx - 9, CITY_H - h + at + 3, 18, 2, "sign", { color: NEON.pink });
+  mast(c, cx, CITY_H - h, 12, color);
+}
+function gherkin(c, cx, h, w, color) { // a glass bullet wrapped in spiralling lines
+  const span = (j) => { const t = Math.min(1, j / 62), half = (w / 2) * Math.sin(Math.acos(1 - t)) ** 0.8; return [-Math.max(1, half), Math.max(1, half)]; };
+  outline(c, cx, h, span, color)(9, 2, 3, 3, 4);
+  const line = tone(hex(color), 0.62);
+  for (let j = 3; j < h; j++) { const [l, r] = span(j).map(Math.round); for (let i = l; i < r; i++) if ((i + Math.floor(j / 2) + 400) % 11 === 0) c.px(cx + i, CITY_H - h + j, line); }
+}
+function twins(c, cx, h, color) { // two slim towers joined by a bridge
+  for (const side of [-1, 1]) {
+    const x = cx + side * 11;
+    outline(c, x, h, (j) => { const w = j < 6 ? 1 : j < 14 ? 3 : j < 24 ? 5 : 7; return [-w, w]; }, color)(27, 0, 1, 0, 3);
+    mast(c, x, CITY_H - h, 9, color);
+  }
+  c.rect(cx - 4, CITY_H - h + 52, 8, 4, hex(color)); c.rect(cx - 4, CITY_H - h + 56, 8, 1, tone(hex(color), 0.6));
+}
+function pagodaTower(c, cx, h, color) { // stacked blocks, each flaring out at its top
+  const lip = tone(hex(color), 0.6);
+  outline(c, cx, h, (j) => { if (j < 10) return [-2, 2]; if (j < 18) return [-6, 6]; const w = 14 - ((j - 18) % 17) * 0.28; return [-w, w]; }, color)(23, 2, 9, 4, 17, "home");
+  for (let j = 18; j < h; j += 17) c.rect(cx - 15, CITY_H - h + j, 30, 1, lip);
+  mast(c, cx, CITY_H - h, 14, color);
+}
+function sailTower(c, cx, h, w, color) { // straight on one side, swept like a sail on the other
+  outline(c, cx, h, (j) => [w / 2 - 2 - w * Math.min(1, j / 95) ** 0.55, w / 2], color, 0.12)(12, 0, 2, 0, 5);
+  c.rect(cx + w / 2, CITY_H - h - 14, 1, h + 14, tone(hex(color), 1.2));
+}
+function pyramidTower(c, cx, h, w, color) { // one long taper to a point
+  outline(c, cx, h, (j) => { const half = Math.max(0.5, (j / 190) * (w / 2)); return [-half, half]; }, color, 0.42)(38, 1, 2, 2, 4);
+}
+function twistTower(c, cx, h, w, color) { // sways from side to side as it climbs
+  outline(c, cx, h, (j) => { const sway = Math.sin(j / 17) * 3.4; return [-w / 2 + sway, w / 2 + sway]; }, color)(5, 3, 2, 4, 4, "home");
+}
+function buildingSite(c, x, h, w, color) { // bare floors with a crane at work on top
+  const base = hex(color), dark = tone(base, 0.6), top = CITY_H - h, yellow = hex("#e8b64a"), cx = x + w - 6, jib = top - 26;
+  c.rect(x, top + 30, w, h - 30, base); c.rect(x + w - 6, top + 30, 6, h - 30, base, SIDE);
+  for (let y = top; y < top + 30; y += 7) { c.rect(x, y, w, 2, base); for (let i = 1; i < w; i += 6) c.rect(x + i, y + 2, 1, 5, dark); }
+  for (let y = top + 34; y < CITY_H - 60; y += 6) for (let i = 2; i + 3 < w - 6; i += 5) c.win(x + i, y, 3, 3, "home");
+  for (let y = jib; y < top; y++) { c.px(cx, y, yellow); c.px(cx + 3, y, yellow); c.px(cx + 1 + (y % 2), y, tone(yellow, 0.7)); }
+  c.rect(cx - 30, jib, 46, 1, yellow); c.rect(cx - 30, jib - 3, 30, 1, yellow);
+  for (let i = -29; i < 0; i += 3) c.rect(cx + i, jib - 2, 1, 2, yellow);
+  for (let i = 0; i < 8; i++) { c.px(cx + 1 - i * 2, jib - 9 + i, yellow); c.px(cx + 1 + i * 2, jib - 9 + i, yellow); }
+  c.rect(cx + 11, jib + 1, 5, 4, dark); c.rect(cx - 22, jib + 1, 1, 13, dark); c.rect(cx - 24, jib + 14, 5, 2, yellow);
+  c.win(cx + 1, jib - 10, 1, 1, "beacon");
+}
+
 export function buildCity() {
   const c = new City(), r = c.rand;
   const add = (draw, ...args) => { c.b++; draw(c, ...args); };
   c.d = 0.62;
   const far = ["#8fa0b5", "#a79a9c", "#9aa8a6", "#b0a392", "#8d93ad"];
   for (let x = -8, k = 0; x < CITY_W; k++) { const w = 24 + Math.floor(r() * 20); add(farBlock, x, w, 125 + Math.floor(r() * 85), far[k % far.length]); x += w + Math.floor(r() * 8) - 3; }
+  // landmarks peeking out between the towers below
+  c.d = 0.46;
+  add(gherkin, 21, 226, 32, "#7fa3ad");
+  add(tvTower, 127, 262, "#b3a9c4");
+  add(buildingSite, 170, 216, 34, "#b0a392");
+  add(pyramidTower, 294, 272, 48, "#c9c3d0");
+  add(twins, 425, 250, "#8c94c0");
+  add(twistTower, 549, 222, 20, "#7f9dbb");
+  add(pagodaTower, 616, 236, "#6fa398");
+  add(sailTower, 696, 230, 30, "#a9b8d0");
   c.d = 0.3;
   add(glassTower, 34, 50, 226, "#7fa6bd", { slant: 14 });
   add(brickFlats, 150, 56, 188, "#c08a5e", { escape: false });
