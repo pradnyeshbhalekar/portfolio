@@ -36,20 +36,23 @@
 .fin-bar { animation: fin-bar 0.6s 4.6s ease-out both; }
 @keyframes fin-bar { from { width: 10.8%; } }
 
-/* Reachr: a splash screen. Large and centred, the arrow flies in alone, overshoots, and draws the name out behind it as it settles; then the logo shrinks into its corner */
-.rc-splash { transform-origin: left top; width: max-content; animation: rc-splash 2.8s both; }
-@keyframes rc-splash {
-  0%, 76% { transform: translate(17cqw, 9cqw) scale(2); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
-  100% { transform: none; }
+/* Reachr: the site's own intro (frontend/src/pages/Home.jsx and index.css), same keyframes, timing and easing; px became cqw */
+.rc-shoot { opacity: 0; animation: rc-shoot 1300ms cubic-bezier(0.4, 0, 0.1, 1) both; }
+@keyframes rc-shoot {
+  0% { transform: scale(0.8) translateX(0); opacity: 0; }
+  18% { transform: scale(1) translateX(0); opacity: 1; }
+  75% { transform: scale(1.6) translateX(9.9cqw); opacity: 1; }
+  100% { transform: scale(2.4) translateX(19.8cqw); opacity: 0; }
 }
-.rc-arrow { animation: rc-arrow 1.6s both; }
-@keyframes rc-arrow {
-  0% { transform: translateX(-22cqw); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
-  55% { transform: translateX(22cqw); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
-  100% { transform: none; }
+.rc-trail { left: 50%; top: 50%; height: 1px; width: 0; opacity: 0; background: linear-gradient(to right, transparent, currentColor 40%, transparent); animation: rc-trail 1105ms 195ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes rc-trail {
+  0% { width: 0; opacity: 0; }
+  15% { opacity: 0.5; }
+  80% { width: 50cqw; opacity: 0.15; }
+  100% { width: 50cqw; opacity: 0; }
 }
-.rc-word { animation: rc-word 0.6s 1s cubic-bezier(0.5, 0, 0.2, 1) both; }
-@keyframes rc-word { from { clip-path: inset(-20% 0 -20% 100%); } to { clip-path: inset(-20% 0 -20% 0); } }
+.rc-reveal { animation: rc-reveal 0.6s 1.1s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes rc-reveal { from { opacity: 0; transform: translateY(1.7cqw); } }
 
 /* LoopLearn: requests travel to the servers, and light runs round the loop */
 .ll-dot { animation: ll-travel 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); opacity: 0; }
@@ -70,6 +73,9 @@
 @keyframes gl-pointer { from { transform: translate(9cqw, 15cqw); } }
 .gl-slot { transform-origin: left; animation: gl-slot 0.6s 2.6s ease-out both; }
 @keyframes gl-slot { from { transform: scaleX(0); } }
+
+/* off screen: hold still; Projects.jsx starts the cover over when it comes into view */
+.cover-waiting * { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .pc *, .fin-phone * { animation: none !important; transition: none !important; }

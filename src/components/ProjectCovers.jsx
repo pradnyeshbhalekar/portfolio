@@ -122,26 +122,32 @@ const MESSAGE = ["Hi Maya, I saw Northwind is hiring its", "first engineers. I b
 export function ReachrCover() {
   return (
     <Cover
-      name="Reachr" background="#0a0a0a" color="#f5f5f5" logoClass="rc-splash" tagColor="#a3a3a3" tagline={<span className="pc-in inline-block" style={late(2.7)}>Turn a domain into a warm lead.</span>}
+      name="Reachr" background="#0a0a0a" color="#f5f5f5" logoClass="rc-reveal" tagColor="#a3a3a3" tagline={<span className="rc-reveal inline-block">Turn a domain into a warm lead.</span>}
       logo={<>
-        <svg viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="rc-arrow" style={{ width: cq(8) }}>
+        <svg viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: cq(8) }}>
           <circle cx="3" cy="7" r="2.5" fill="currentColor" stroke="none" /><path d="M6 7H20M15 2.5 21 7l-6 4.5" />
         </svg>
-        <span className="rc-word">reachr</span>
+        reachr
       </>}
+      backdrop={<div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+        <svg viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="rc-shoot absolute" style={{ width: cq(10.4) }}>
+          <circle cx="3" cy="7" r="2.5" fill="currentColor" stroke="none" /><path d="M6 7H20M15 2.5 21 7l-6 4.5" />
+        </svg>
+        <span className="rc-trail absolute" />
+      </div>}
     >
-      <div className="pc-in flex items-center justify-between" style={{ ...late(2.7), height: cq(6), padding: `0 ${cq(1.8)}`, borderRadius: cq(1), background: "#f5f5f5", color: "#0a0a0a", fontSize: cq(2.3), fontWeight: 600 }}>
-        <span className="pc-type" style={typed("acme.com", 3.1, 0.6)}>acme.com</span><span>→</span>
+      <div className="rc-reveal flex items-center justify-between" style={{ height: cq(6), padding: `0 ${cq(1.8)}`, borderRadius: cq(1), background: "#f5f5f5", color: "#0a0a0a", fontSize: cq(2.3), fontWeight: 600 }}>
+        <span className="pc-type" style={typed("acme.com", 1.8, 0.6)}>acme.com</span><span>→</span>
       </div>
-      <p className="pc-small pc-in" style={{ margin: `${cq(1.8)} 0 ${cq(0.4)}`, color: "#737373", ...late(3.8) }}>Similar companies</p>
+      <p className="pc-small pc-in" style={{ margin: `${cq(1.8)} 0 ${cq(0.4)}`, color: "#737373", ...late(2.5) }}>Similar companies</p>
       {LEADS.map(([domain, person], i) => (
-        <div key={domain} className="pc-in flex items-center justify-between" style={{ padding: `${cq(1.15)} 0`, borderBottom: "1px solid #262626", fontSize: cq(1.95), ...late(3.9 + i * 0.3) }}>
+        <div key={domain} className="pc-in flex items-center justify-between" style={{ padding: `${cq(1.15)} 0`, borderBottom: "1px solid #262626", fontSize: cq(1.95), ...late(2.6 + i * 0.3) }}>
           <span style={{ fontWeight: 600 }}>{domain}</span>
-          <span className="pc-in" style={{ color: "#a3a3a3", ...late(4.2 + i * 0.3) }}>{person}</span>
+          <span className="pc-in" style={{ color: "#a3a3a3", ...late(2.9 + i * 0.3) }}>{person}</span>
         </div>
       ))}
-      <div className="pc-in" style={{ marginTop: cq(2.2), padding: cq(1.8), borderRadius: cq(1), background: "#171717", border: "1px solid #333", fontSize: cq(1.95), lineHeight: 1.5, ...late(5.2) }}>
-        {MESSAGE.map((line, i) => <span key={line} className="pc-type" style={{ display: "table", ...typed(line, 5.4 + i * 0.8, 0.8) }}>{line}</span>)}
+      <div className="pc-in" style={{ marginTop: cq(2.2), padding: cq(1.8), borderRadius: cq(1), background: "#171717", border: "1px solid #333", fontSize: cq(1.95), lineHeight: 1.5, ...late(4) }}>
+        {MESSAGE.map((line, i) => <span key={line} className="pc-type" style={{ display: "table", ...typed(line, 4.2 + i * 0.8, 0.8) }}>{line}</span>)}
       </div>
     </Cover>
   );

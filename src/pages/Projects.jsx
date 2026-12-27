@@ -27,12 +27,38 @@ const Projects = () => {
   const [showDetails, setShowDetails] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
+  // The showcase only runs while its card is on screen, and the cover starts over on each visit.
+  const [inView, setInView] = useState(false);
+  const [visit, setVisit] = useState(0);
+  const cardRef = React.useRef(null);
+
   const progressRef = React.useRef(0);
   const progressElementsRef = React.useRef([]);
 
   useEffect(() => {
     setProjects(projectData);
   }, []);
+
+  useEffect(() => {
+    if (!cardRef.current) return;
+    let playing = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // starts once half the card shows, and stops only when all of it has gone
+        const next = entry.isIntersecting && (playing || entry.intersectionRatio >= 0.5);
+        if (next === playing) return;
+        playing = next;
+        setInView(next);
+        if (next) {
+          progressRef.current = 0;
+          setVisit((v) => v + 1);
+        }
+      },
+      { threshold: [0, 0.5] }
+    );
+    observer.observe(cardRef.current);
+    return () => observer.disconnect();
+  }, [projects.length]);
 
   const nextProject = useCallback(() => {
     setActiveIndex((prev) => (prev === projects.length - 1 ? 0 : prev + 1));
@@ -51,13 +77,13 @@ const Projects = () => {
   const slideTime = projects[activeIndex]?.duration ?? AUTO_TIME;
 
   useEffect(() => {
-    if (isPaused || projects.length === 0) return;
+    if (!inView || isPaused || projects.length === 0) return;
     const timeout = setTimeout(nextProject, slideTime * (1 - progressRef.current / 100));
     return () => clearTimeout(timeout);
-  }, [isPaused, nextProject, projects.length, activeIndex, slideTime]);
+  }, [inView, isPaused, nextProject, projects.length, activeIndex, slideTime]);
 
   useEffect(() => {
-    if (isPaused || projects.length === 0) return;
+    if (!inView || isPaused || projects.length === 0) return;
 
     const step = 100 / (slideTime / 16);
     const timer = setInterval(() => {
@@ -71,7 +97,7 @@ const Projects = () => {
     }, 16);
 
     return () => clearInterval(timer);
-  }, [activeIndex, isPaused, projects.length, slideTime]);
+  }, [inView, activeIndex, isPaused, projects.length, slideTime]);
 
   // WebMCP: let browser agents open a project in the showcase.
   useEffect(
@@ -124,6 +150,7 @@ const Projects = () => {
 
             {/* MAIN DISPLAY */}
             <div
+              ref={cardRef}
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               onClick={() => setShowDetails(!showDetails)}
@@ -132,9 +159,9 @@ const Projects = () => {
             >
               <div className="absolute inset-0 rounded-2xl sm:rounded-[2rem] overflow-hidden border border-gray-800/50 bg-[#0d1117] shadow-2xl [transform:translateZ(0)] [backface-visibility:hidden] [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
               {/* IMAGE */}
-              <div className="absolute inset-0">
+              <div className={`absolute inset-0 ${inView ? "" : "cover-waiting"}`}>
                 {LiveCover ? (
-                  <LiveCover key={activeIndex} />
+                  <LiveCover key={`${activeIndex}-${visit}`} />
                 ) : (
                   <img
                     src={activeProject.img}
