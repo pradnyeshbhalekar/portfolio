@@ -3,7 +3,13 @@
     "company": "Sphere Software",
     "role": "AI Full Stack Developer Intern",
     "duration": "Oct 2026 – Present",
-    "description": "Building AI-powered features across the frontend and backend."
+    "description": "Building AI-powered features across the frontend and backend.",
+    "highlights": [
+      "Deployed and customised a self-hosted system of six AI agents, each with an isolated browser, scoped tool permissions and audit logging, plus health checks that repair failed browsers automatically.",
+      "Engineered an end-to-end publishing pipeline with source verification, a second AI model as editor, code-enforced quality rules and human approval, at a median of about $0.13 per article.",
+      "Built a workflow where picking a topic in chat triggers an AI agent to write and validate the script, render it serverlessly on AWS Lambda, and fix and retry failed renders.",
+      "Built MCP servers that give AI agents controlled access to lead data, publishing and video tools, with critical actions like publishing kept out of the agents' reach."
+    ]
   },
   {
     "_id": "69242d0794d6cbfd35ffa222c",

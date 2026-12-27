@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { CITY_H, CITY_W, buildCity, guestStep, isLit, paintClock, paintCranes, paintDeck, paintParty, paintPartyGlow, paintPeople, paintPhase, paintSnow, paintWindow, partiesAt, rollDay } from "./skylineCity";
+import { CITY_H, CITY_W, beaconOn, buildCity, guestStep, isLit, paintClock, paintCranes, paintDeck, paintParty, paintPartyGlow, paintPeople, paintPhase, paintSnow, paintWindow, partiesAt, rollDay } from "./skylineCity";
 import { CYCLE_MS, SEED, motionTime, skyDate, skyTime, weatherAt } from "./skyClock";
 
 const PHASES = ["night", "evening", "afternoon", "morning"];
@@ -29,7 +29,8 @@ export default function CitySkyline({ zoom = 1, shift = 0 }) {
       const parties = partiesAt(city, day, p);
       windows.forEach((w, i) => {
         if (parties.has(w)) { paintParty(city, w, ctx, still ? 0 : motion, parties.get(w)); state[i] = null; return; } // null: repaint once it is over
-        const next = !isLit(w, p) && weather.gloom < w.gloom ? -1 : w.guest ? guestStep(w, motion) : 0;
+        const dark = (!isLit(w, p) && weather.gloom < w.gloom) || (w.kind === "beacon" && !still && !beaconOn(w, motion));
+        const next = dark ? -1 : w.guest ? guestStep(w, motion) : 0;
         if (next === state[i]) return;
         if (state[i] === null) paintWindow(city, w, false, ctx); // clear the disco colours first
         paintWindow(city, w, (state[i] = next) >= 0, ctx, next);

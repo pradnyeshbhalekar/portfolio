@@ -3,13 +3,23 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Laptop from "../components/Laptop";
 import CatSleep from "../components/CatSleep";
 import FinlytCover from "../components/FinlytCover";
+import { FormGenCover, GameLobbyCover, LoopLearnCover, PasskeyCover, ReachrCover, StratixCover, VibexxCover } from "../components/ProjectCovers";
 
 // Projects with a live, animated cover instead of a still image (set "cover" in project.json).
-const COVERS = { finlyt: FinlytCover };
+const COVERS = {
+  finlyt: FinlytCover,
+  reachr: ReachrCover,
+  looplearn: LoopLearnCover,
+  passkey: PasskeyCover,
+  vibexx: VibexxCover,
+  gamelobby: GameLobbyCover,
+  formgen: FormGenCover,
+  stratix: StratixCover,
+};
 import projectData from "../assets/info/project.json";
 import { registerTools, scrollToSection } from "../webmcp";
 
-const AUTO_TIME = 5000;
+const AUTO_TIME = 7000; // long enough for a cover to play through
 
 const Projects = () => {
   const [projects, setProjects] = useState([]);
@@ -136,7 +146,7 @@ const Projects = () => {
                 {/* STRONGER OVERLAY */}
                 <div
                   className={`absolute inset-0 pointer-events-none transition-all duration-700 ${showDetails
-                    ? "bg-gradient-to-t from-black via-[#111827]/95 to-transparent"
+                    ? "bg-gradient-to-t from-black via-[#111827]/95 to-[#111827]/90 sm:to-transparent"
                     : "bg-gradient-to-t from-black/80 via-transparent to-transparent"
                     }`}
                 />
@@ -150,7 +160,10 @@ const Projects = () => {
                     : "text-xl sm:text-3xl md:text-5xl mb-4"
                     }`}
                 >
-                  {activeProject.title}
+                  {/* this font draws its L too far left, which leaves a gap after it */}
+                  {activeProject.title.split(/(l)/i).map((part, i) =>
+                    /^l$/i.test(part) ? <span key={i} className="ml-[0.035em] -mr-[0.105em]">{part}</span> : part
+                  )}
                 </h2>
 
                 <div

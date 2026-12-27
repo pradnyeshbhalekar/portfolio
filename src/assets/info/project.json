@@ -1,7 +1,7 @@
 [
   {
     "title": "Finlyt",
-    "description": "An Android expense tracker that reads UPI and bank payment SMS automatically, reminds you to log at times you choose, and turns plain words or voice notes into categorised, split expenses using Gemini AI.",
+    "description": "An Android expense tracker that can pick up UPI payments from your bank's emails. Type or say the rest, and Gemini sorts it.",
     "img": "/projects/finlyt.png",
     "cover": "finlyt",
     "duration": 12000,
@@ -12,41 +12,48 @@
   },
   {
     "title": "Reachr",
-    "description": "Enter a domain, your goal, and a one-liner. Reachr finds similar companies, locates decision-makers, and generates personalised cold outreach — in under a minute.",
+    "description": "Give it a company domain and your goal. Reachr finds similar companies and their founders, then drafts a personal message to each.",
     "img": "/projects/reachr.png",
+    "cover": "reachr",
+    "duration": 10000,
     "github": "https://github.com/pradnyeshbhalekar/reachr/tree/api-branch",
     "live": "https://reachr.onrender.com/",
-    "techstack": ["MongoDB", "Express", "React", "Node.js"]
+    "techstack": ["React", "Node.js", "Express", "GPT-4o mini"]
   },
   {
     "title": "LoopLearn",
-    "description": "LoopLearn delivers daily bite-sized learning for developers, covering topics from cybersecurity, frontend, and backend with concept explanations and real-world case studies.",
+    "description": "A new engineering lesson every day. Gemini turns web sources into an article with a diagram, code, flashcards and audio.",
     "img": "/projects/looplearn.png",
+    "cover": "looplearn",
     "github": "https://github.com/pradnyeshbhalekar/looplearn-fe",
     "github2": "https://github.com/pradnyeshbhalekar/looplearn-be",
     "live": "https://looplearn-nine.vercel.app",
-    "techstack": ["Python", "React"]
+    "techstack": ["React", "Flask", "PostgreSQL", "Gemini"]
   },
   {
     "title": "Passkey",
-    "description": "A secure password generator and password manager featuring encryption/decryption and Google authentication for passwordless login.",
+    "description": "A password manager with a strong password generator built in. Passwords are AES-encrypted before they are stored, and you sign in with Google.",
     "img": "/projects/passkey.png",
+    "cover": "passkey",
     "github": "https://github.com/pradnyeshbhalekar/passkey",
     "live": "https://passkey-ftx3.onrender.com/",
     "techstack": ["React", "Node.js", "Express", "MongoDB"]
   },
   {
     "title": "Vibexx",
-    "description": "Generates personalized Spotify playlists based on the user’s mood. Detects emotions using webcam image processing and syncs playlists directly to the user’s Spotify account.",
+    "description": "Reads your mood from your webcam, builds a Spotify playlist to match, and saves it straight to your Spotify account.",
     "img": "/projects/vibexx.png",
+    "cover": "vibexx",
+    "duration": 9000,
     "github": "https://github.com/pradnyeshbhalekar/vibexx-fe",
     "live": "https://vibexx-0pf2.onrender.com",
-    "techstack": ["Next.js", "Flask"]
+    "techstack": ["Next.js", "TypeScript", "Flask"]
   },
   {
     "title": "GameLobby",
-    "description": "A platform where gaming cafes can list their setups and users can discover, browse, and book playtime seamlessly.",
+    "description": "A booking site for gaming cafes. Owners list their setups, and players browse what is nearby and book time to play.",
     "img": "/projects/gamelobby.png",
+    "cover": "gamelobby",
     "github": "https://github.com/pradnyeshbhalekar/gamelobby-frontend",
     "github2": "https://github.com/pradnyeshbhalekar/gamelobby-backend",
     "live": "",
@@ -54,8 +61,9 @@
   },
   {
     "title": "FormGen",
-    "description": "A Python package that auto-generates full React forms using JSON. Eliminates repetitive form boilerplate and speeds up development.",
+    "description": "A Python package that turns a JSON schema into a complete React form, with the state and submit handling already written.",
     "img": "/projects/formgen.png",
+    "cover": "formgen",
     "github": "https://github.com/pradnyeshbhalekar/formgen",
     "live": "https://formgen-app.onrender.com/",
     "pypi": "https://pypi.org/project/pyformgen/",
@@ -63,10 +71,11 @@
   },
   {
     "title": "Stratix",
-    "description": "A backtesting platform for Indian equities that lets you configure ranking rules, filters, and rebalance strategies, then runs historical portfolio simulations and visualizes the results.",
+    "description": "Tests stock-picking strategies on past Indian market data and shows how the portfolio would have done against the Nifty 50.",
     "img": "/projects/stratix.png",
+    "cover": "stratix",
     "github": "https://github.com/pradnyeshbhalekar/backtesting",
     "live": "https://stratix-web.onrender.com",
-    "techstack": ["React", "Flask", "PostgreSQL", "Python"]
+    "techstack": ["React", "Flask", "PostgreSQL", "pandas"]
   }
 ]

@@ -612,6 +612,11 @@ export function rollDay(city, day, seed) {
 export function isLit(w, p) {
   return w.on.some(([a, b]) => p >= a && p < b) || w.late.some(([a, b]) => p + 1 >= a && p + 1 < b);
 }
+// rooftop warning lights flash slowly, each at its own pace so the city never blinks in step
+export function beaconOn(w, time) {
+  const x = w.pixels[0] % CITY_W, period = 1800 + (x * 37) % 900;
+  return (time + x * 211) % period < period * 0.5;
+}
 // a layer of snow on everything that faces the sky
 export function paintSnow(city, ctx) {
   for (let i = CITY_W * 2; i < city.mat.length; i++) {

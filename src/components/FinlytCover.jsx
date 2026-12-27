@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { FinlytPhone } from "./ProjectCovers";
 
 // Live cover for the Finlyt project card. The coin mascot and "finlyt" wordmark are the
 // same SVG as on the Finlyt website (finlyt-web/src/components/Logo.jsx), in the website's
@@ -131,17 +132,6 @@ function Wordmark({ letterRefs, hidden }) {
   );
 }
 
-function Widget({ src, className, style }) {
-  return (
-    <div
-      className={`finlyt-float overflow-hidden bg-white border border-[#E7E8EE] shadow-[0_1.5cqw_4cqw_rgba(11,16,51,0.12)] ${className}`}
-      style={{ borderRadius: "2.2cqw", ...style }}
-    >
-      <img src={src} alt="" draggable="false" className="block w-full" />
-    </div>
-  );
-}
-
 export default function FinlytCover() {
   const rootRef = useRef(null);
   const popRef = useRef(null);
@@ -240,20 +230,8 @@ export default function FinlytCover() {
         </p>
       </div>
 
-      {/* RIGHT: home-screen widgets from the app */}
-      <div className="absolute" style={{ right: "5cqw", top: "4cqw", width: "38cqw" }}>
-        <Widget src="/projects/finlyt/week.png" style={{ transform: "rotate(-2deg)", animationDelay: "0s" }} />
-        <div className="flex justify-between" style={{ marginTop: "-2.5cqw" }}>
-          <Widget
-            src="/projects/finlyt/today.png"
-            style={{ width: "18cqw", transform: "rotate(3deg)", animationDelay: "-1.3s" }}
-          />
-          <Widget
-            src="/projects/finlyt/checkin.png"
-            style={{ width: "18cqw", transform: "rotate(-1deg)", animationDelay: "-2.6s" }}
-          />
-        </div>
-      </div>
+      {/* RIGHT: the app's home screen, logging an expense */}
+      <FinlytPhone />
     </div>
   );
 }
