@@ -3,6 +3,7 @@ import skillsData from "../assets/info/skills.json";
 import CatPlaying from "./CatPlaying";
 
 const CATEGORY_COLORS = {
+  "AI & Automation":            { dot: "bg-amber-400",  tag: "bg-amber-500/10 text-amber-200 border-amber-500/20", wide: true }, // a full row, which also keeps the grid even
   "Programming Languages":      { dot: "bg-blue-400",   tag: "bg-blue-500/10 text-blue-200 border-blue-500/20" },
   "Technologies & Frameworks":  { dot: "bg-indigo-400", tag: "bg-indigo-500/10 text-indigo-200 border-indigo-500/20" },
   "Libraries & Databases":      { dot: "bg-violet-400", tag: "bg-violet-500/10 text-violet-200 border-violet-500/20" },
@@ -33,7 +34,7 @@ export default function SkillsTicker() {
             return (
               <div
                 key={i}
-                className="rounded-2xl bg-gray-800/50 border border-gray-700/50 p-6 hover:border-gray-600/80 transition-colors duration-300"
+                className={`rounded-2xl bg-gray-800/50 border border-gray-700/50 p-6 hover:border-gray-600/80 transition-colors duration-300 ${color.wide ? "md:col-span-2 xl:col-span-3" : ""}`}
               >
                 <div className="flex items-center gap-2 mb-4">
                   <span className={`w-2 h-2 rounded-full ${color.dot}`} />

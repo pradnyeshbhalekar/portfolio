@@ -1,11 +1,15 @@
 [
   {
+    "category": "AI & Automation",
+    "skills": ["OpenBot", "n8n", "Claude API", "Claude Code", "MCP Servers", "AI Agents", "Hermes Agent", "PaddleOCR", "Remotion", "WhatsApp Automation"]
+  },
+  {
     "category": "Programming Languages",
     "skills": ["Python", "JavaScript", "TypeScript", "SQL"]
   },
   {
     "category": "Technologies & Frameworks",
-    "skills": ["React.js", "Node.js", "Express.js", "Flask", "Django", "Tailwind CSS", "REST APIs", "FastAPI", "Selenium"]
+    "skills": ["React.js", "Node.js", "Express.js", "Flask", "Django", "Tailwind CSS", "REST APIs", "FastAPI", "Hono", "Selenium"]
   },
   {
     "category": "Libraries & Databases",
@@ -13,7 +17,7 @@
   },
   {
     "category": "Tools & Platforms",
-    "skills": ["Git", "GitHub", "VS Code", "Postman", "AWS", "npm/Yarn", "Vercel", "MongoDB Atlas", "Jira"]
+    "skills": ["Git", "GitHub", "VS Code", "Postman", "AWS", "Docker", "Cloudflare", "npm/Yarn", "Vercel", "MongoDB Atlas", "Jira"]
   },
   {
     "category": "Additional Skills",

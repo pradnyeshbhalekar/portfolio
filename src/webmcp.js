@@ -100,7 +100,7 @@ export const portfolioTools = [
   {
     name: "get_skills",
     title: "Get skills",
-    description: "Get Pradnyesh Bhalekar's skills grouped by category (languages, frameworks, databases, tools).",
+    description: "Get Pradnyesh Bhalekar's skills grouped by category (AI and automation, languages, frameworks, databases, tools).",
     inputSchema: { type: "object", properties: {} },
     annotations: readOnly,
     execute: async () => ({ skills: skillsData }),
