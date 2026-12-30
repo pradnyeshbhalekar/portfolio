@@ -278,10 +278,9 @@ export function VibexxCover() {
         {MOODS.map(({ name, emoji, color }) => {
           const on = name === mood.name;
           return (
-            <span key={name} className="relative flex flex-col items-center justify-center overflow-hidden" style={{ height: cq(8.6), gap: cq(0.8), borderRadius: cq(1.4), border: `1px solid ${on ? color : "#34343a"}`, background: on ? color : "#101012", color: on ? "#000" : color, transform: on ? "translateY(-0.5cqw)" : "none", transition: "background 0.3s, color 0.3s, transform 0.3s" }}>
+            <span key={name} className="relative flex items-center justify-center overflow-hidden" style={{ height: cq(8.6), borderRadius: cq(1.4), border: `1px solid ${on ? color : "#34343a"}`, background: on ? color : "#101012", transform: on ? "translateY(-0.5cqw)" : "none", transition: "background 0.3s, transform 0.3s" }}>
               {on && <span className="vx-timer absolute inset-x-0 bottom-0" />}
-              <span aria-hidden="true" style={{ fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif', fontSize: cq(3.8), lineHeight: 1 }}>{emoji}</span>
-              <span style={{ fontFamily: "Arial, sans-serif", fontSize: cq(1.6), lineHeight: 1, fontWeight: 700, letterSpacing: "0.08em", color: on ? "#000" : "#d4d4d8" }}>{name}</span>
+              <span aria-hidden="true" style={{ fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif', fontSize: cq(5), lineHeight: 1 }}>{emoji}</span>
             </span>
           );
         })}
