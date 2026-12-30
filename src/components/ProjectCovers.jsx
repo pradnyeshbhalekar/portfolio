@@ -1,3 +1,4 @@
+import Emoji from "./Emoji";
 import { useEffect, useState } from "react";
 import "./ProjectCovers.css";
 
@@ -280,7 +281,7 @@ export function VibexxCover() {
           return (
             <span key={name} className="relative flex items-center justify-center overflow-hidden" style={{ height: cq(8.6), borderRadius: cq(1.4), border: `1px solid ${on ? color : "#34343a"}`, background: on ? color : "#101012", transform: on ? "translateY(-0.5cqw)" : "none", transition: "background 0.3s, transform 0.3s" }}>
               {on && <span className="vx-timer absolute inset-x-0 bottom-0" />}
-              <span aria-hidden="true" style={{ fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif', fontSize: cq(5), lineHeight: 1 }}>{emoji}</span>
+              <Emoji style={{ fontSize: cq(5), lineHeight: 1 }}>{emoji}</Emoji>
             </span>
           );
         })}
