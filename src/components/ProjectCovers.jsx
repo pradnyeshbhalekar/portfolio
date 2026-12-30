@@ -245,10 +245,10 @@ export function PasskeyCover() {
 
 /* ───────── Vibexx: its mood switcher; the sound changes with the mood ───────── */
 const MOODS = [
-  { name: "HAPPY", icon: "M1 9q2.5-8 5 0t5 0 5 0 5 0", color: "#FFD800", sound: ["Upbeat tempo", "Major keys"], speed: 0.45, level: (i) => 35 + 60 * Math.abs(Math.sin(i * 0.9)) },
-  { name: "SAD", icon: "M1 6q5 0 7 3t6 1 7-1", color: "#4B90E2", sound: ["Slow tempo", "Minor keys"], speed: 1.6, level: (i) => 12 + 22 * Math.abs(Math.sin(i * 0.25)) },
-  { name: "ANGRY", icon: "M1 9 4 2l3 9 3-10 3 10 3-9 3 8 2-4", color: "#EA4E77", sound: ["High intensity", "Hard drops"], speed: 0.22, level: (i) => (i % 3 ? 30 + ((i * 47) % 70) : 100) },
-  { name: "CALM", icon: "M1 7q5-4 10 0t10 0", color: "#8583FF", sound: ["Balanced tempo", "Warm tones"], speed: 1.1, level: (i) => 30 + 25 * Math.sin(i * 0.42) },
+  { name: "HAPPY", emoji: "😄", color: "#FFD800", sound: ["Upbeat tempo", "Major keys"], speed: 0.45, level: (i) => 35 + 60 * Math.abs(Math.sin(i * 0.9)) },
+  { name: "SAD", emoji: "😢", color: "#4B90E2", sound: ["Slow tempo", "Minor keys"], speed: 1.6, level: (i) => 12 + 22 * Math.abs(Math.sin(i * 0.25)) },
+  { name: "ANGRY", emoji: "😡", color: "#EA4E77", sound: ["High intensity", "Hard drops"], speed: 0.22, level: (i) => (i % 3 ? 30 + ((i * 47) % 70) : 100) },
+  { name: "CALM", emoji: "😌", color: "#8583FF", sound: ["Balanced tempo", "Warm tones"], speed: 1.1, level: (i) => 30 + 25 * Math.sin(i * 0.42) },
 ];
 // Sound waves behind the cover: each line is the same wave, a little higher and further along than the one before.
 const WAVES = Array.from({ length: 9 }, (_, n) => `M0 ${wave(n, 0)}${Array.from({ length: 100 }, (_, i) => `L${(i + 1) * 2} ${wave(n, i + 1)}`).join("")}`);
@@ -275,12 +275,12 @@ export function VibexxCover() {
       </>}
     >
       <div className="grid grid-cols-4" style={{ gap: cq(1.2) }}>
-        {MOODS.map(({ name, icon, color }) => {
+        {MOODS.map(({ name, emoji, color }) => {
           const on = name === mood.name;
           return (
             <span key={name} className="relative flex flex-col items-center justify-center overflow-hidden" style={{ height: cq(8.6), gap: cq(0.8), borderRadius: cq(1.4), border: `1px solid ${on ? color : "#34343a"}`, background: on ? color : "#101012", color: on ? "#000" : color, transform: on ? "translateY(-0.5cqw)" : "none", transition: "background 0.3s, color 0.3s, transform 0.3s" }}>
               {on && <span className="vx-timer absolute inset-x-0 bottom-0" />}
-              <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: cq(4.6) }}><path d={icon} /></svg>
+              <span aria-hidden="true" style={{ fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif', fontSize: cq(3.8), lineHeight: 1 }}>{emoji}</span>
               <span style={{ fontFamily: "Arial, sans-serif", fontSize: cq(1.6), lineHeight: 1, fontWeight: 700, letterSpacing: "0.08em", color: on ? "#000" : "#d4d4d8" }}>{name}</span>
             </span>
           );
