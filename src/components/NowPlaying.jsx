@@ -25,15 +25,17 @@ export default function NowPlaying() {
       <Pill
         {...(game.url && { href: game.url, target: "_blank", rel: "noopener noreferrer" })}
         title={`Currently playing: ${game.title}`}
-        className={`pointer-events-auto flex items-center gap-1 lg:gap-1.5 min-w-0 max-w-full px-2 lg:px-2.5 py-1 rounded-full bg-[#1b1e3a] border border-[#4a5088] text-white text-[10px] lg:text-xs xl:text-sm font-medium leading-tight ${game.url ? "hover:border-[#ffd48a] transition-colors" : ""}`}
+        className={`pointer-events-auto flex items-center gap-1.5 xl:gap-2 min-w-0 max-w-full px-2.5 xl:px-3.5 py-1 rounded-full bg-[#1b1e3a] border border-[#4a5088] text-white text-[10px] lg:text-xs xl:text-sm font-medium leading-tight ${game.url ? "hover:border-[#ffd48a] transition-colors" : ""}`}
       >
         {game.image && !noCover ? (
-          <img src={game.image} alt="" onError={() => setNoCover(true)} className="flex-none w-4 h-5 lg:w-5 lg:h-7 xl:w-6 xl:h-8 object-cover rounded-sm" />
+          <img src={game.image} alt="" onError={() => setNoCover(true)} className="flex-none w-3 h-4 lg:w-[15px] lg:h-5 xl:w-[18px] xl:h-6 object-cover rounded-sm" />
         ) : (
           <Gamepad2 className="flex-none w-3 h-3 lg:w-3.5 lg:h-3.5 xl:w-4 xl:h-4 text-[#7ddc8a]" aria-hidden="true" />
         )}
-        <span className="sr-only">Currently playing: </span>
-        <span className="truncate">{game.title}</span>
+        <span className="min-w-0 flex flex-col">
+          <span className="text-[8px] lg:text-[9px] xl:text-[11px] text-[#ffd48a]">Currently playing: </span>
+          <span className="truncate">{game.title}</span>
+        </span>
       </Pill>
     </div>
   );
