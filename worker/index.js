@@ -1,4 +1,5 @@
 import { HttpError } from "./http.js";
+import { mcp } from "./mcp.js";
 import { posts } from "./posts.js";
 import { nowPlaying } from "./spotify.js";
 
@@ -14,6 +15,7 @@ async function answer(request, env) {
   const { pathname } = new URL(request.url);
   if (pathname === "/api/health") return Response.json({ status: "ok" });
   if (pathname === "/api/spotify/now-playing" && request.method === "GET") return nowPlaying(env);
+  if (pathname === "/api/mcp") return mcp(request, env);
   const inPosts = pathname.match(/^\/api\/posts(?:\/(.*))?$/);
   if (inPosts) return posts(request, env, inPosts[1] ?? "");
   throw new HttpError(404, "Not found.");

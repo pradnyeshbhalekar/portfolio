@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { requireAdmin } from "./auth.js";
+import { deleteDraft, listDrafts } from "./drafts.js";
 import { HttpError, setting } from "./http.js";
 import { PUBLIC_ID, config, describe, randomHex, remove, signedUpload } from "./media.js";
 
@@ -80,8 +81,7 @@ async function bodyOf(request) {
 
 // The public feed, newest first. "next" goes back in as ?before= to get older posts, and ?kind=reel,video
 // narrows it down. Blogs come without their text here; /<id> has it.
-async function list(env, query, params) {
-  const before = params.get("before"), kind = params.get("kind");
+export async function listPosts(env, query, { before, kind }) {
   const where = ["TRUE"], values = [];
   if (before) {
     if (!ID.test(before)) throw bad("Bad cursor.");
@@ -100,6 +100,20 @@ async function list(env, query, params) {
     next: found.length > PAGE ? page.at(-1).id : null,
     ...(firstPage && { stove: stove.map((p) => publicPost(env, p)), kinds: kinds.map((k) => k.kind) }),
   };
+}
+
+async function find(query, id) {
+  const [post] = ID.test(id) ? await query("SELECT * FROM posts WHERE id = $1", [id]) : [];
+  if (!post) throw missing();
+  return post;
+}
+
+export const readPost = async (env, query, id) => publicPost(env, await find(query, id));
+
+export function database(env) {
+  const url = setting(env, "DATABASE_URL");
+  if (!url) throw new HttpError(503, "The database isn't set up: DATABASE_URL is needed.");
+  return neon(url).query;
 }
 
 async function add(env, query, data) {
@@ -130,7 +144,7 @@ async function destroy(env, query, post) {
 /* `path` is what comes after /api/posts/ */
 export async function posts(request, env, path) {
   const route = `${request.method} ${path}`;
-  const open = request.method === "GET" && path !== "me" && path !== "views"; // reading
+  const open = request.method === "GET" && !/^(me|views|drafts)(\/|$)/.test(path); // reading
   const counting = request.method === "POST" && path.endsWith("/view");
   if (!open && !counting) await requireAdmin(request, env);
 
@@ -145,12 +159,14 @@ export async function posts(request, env, path) {
     return Response.json(await signedUpload(env, type));
   }
 
-  const url = setting(env, "DATABASE_URL");
-  if (!url) throw new HttpError(503, "The database isn't set up: DATABASE_URL is needed.");
-  const query = neon(url).query;
+  const query = database(env);
 
-  if (route === "GET ") return Response.json(await list(env, query, new URL(request.url).searchParams));
+  if (route === "GET ") return Response.json(await listPosts(env, query, Object.fromEntries(new URL(request.url).searchParams)));
   if (route === "POST ") return Response.json(await add(env, query, await bodyOf(request)), { status: 201 });
+
+  // what Claude has written for the admin to look over (see mcp.js)
+  if (route === "GET drafts") return Response.json({ drafts: await listDrafts(query) });
+  if (route.startsWith("DELETE drafts/")) return Response.json(await deleteDraft(query, path.slice("drafts/".length)));
 
   // views per post: { id: { total, week } }, the week being today and the six days before
   if (route === "GET views") {
@@ -170,8 +186,7 @@ export async function posts(request, env, path) {
     return new Response(null, { status: 204 });
   }
 
-  const [post] = ID.test(path) ? await query("SELECT * FROM posts WHERE id = $1", [path]) : [];
-  if (!post) throw missing();
+  const post = await find(query, path);
   if (request.method === "GET") return Response.json(publicPost(env, post));
   if (request.method === "PATCH") return Response.json(await edit(env, query, post, await bodyOf(request)));
   if (request.method === "DELETE") return Response.json(await destroy(env, query, post));

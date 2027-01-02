@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
 import { KIND_LABEL, timeAgo } from "../posts/feed";
 import { LIMITS, api, getToken, setToken, uploadFile } from "./api";
@@ -71,6 +71,8 @@ export default function Studio() {
   const [next, setNext] = useState(null);
   const [views, setViews] = useState({}); // post id → { total, week }
   const [type, setType] = useState("media");
+  const [drafts, setDrafts] = useState([]); // written by Claude, waiting to be looked over
+  const forms = useRef({}); // type id → its Composer
 
   // Anything that fails lands here. An expired sign-in brings Google's button back, and the draft stays put.
   const fail = useCallback((err) => {
@@ -81,8 +83,8 @@ export default function Studio() {
   const enter = useCallback(
     () =>
       api("/me")
-        .then(() => { setAuth("in"); setEntered(true); return Promise.all([api(), api("/views")]); })
-        .then(([feed, counts]) => { setPosts(feed.posts); setNext(feed.next); setViews(counts); })
+        .then(() => { setAuth("in"); setEntered(true); return Promise.all([api(), api("/views"), api("/drafts").catch(() => ({ drafts: [] }))]); })
+        .then(([feed, counts, waiting]) => { setPosts(feed.posts); setNext(feed.next); setViews(counts); setDrafts(waiting.drafts); })
         .catch((err) => { setToken(null); setAuth("out"); setError(err.message); }),
     []
   );
@@ -105,7 +107,24 @@ export default function Studio() {
     } catch (err) { fail(err); }
   };
 
-  const signOut = () => { window.google?.accounts?.id.disableAutoSelect(); setToken(null); setAuth("out"); setEntered(false); setPosts([]); setNext(null); };
+  const signOut = () => { window.google?.accounts?.id.disableAutoSelect(); setToken(null); setAuth("out"); setEntered(false); setPosts([]); setNext(null); setDrafts([]); };
+
+  const dropDraft = async (id) => {
+    try {
+      await api(`/drafts/${id}`, { method: "DELETE" });
+      setDrafts((d) => d.filter((x) => x.id !== id));
+    } catch (err) { fail(err); }
+  };
+
+  // Puts a draft in the form. Answers false if that would write over something, unless told to go ahead.
+  const openDraft = (draft, anyway) => {
+    const form = forms.current[draft.kind];
+    setType(draft.kind);
+    if (!anyway && !form.isEmpty()) return false;
+    form.load(draft);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
+  };
 
   return (
     <main className="st">
@@ -124,9 +143,25 @@ export default function Studio() {
           {TYPES.map((t) => <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => setType(t.id)}>{t.tab}</button>)}
         </div>
         {TYPES.map((t) => (
-          <Composer key={t.id} type={t} hidden={type !== t.id} onError={fail} onPosted={(post) => { setError(""); setPosts((p) => [post, ...p]); }} />
+          <Composer
+            key={t.id}
+            ref={(form) => { forms.current[t.id] = form; }}
+            type={t}
+            hidden={type !== t.id}
+            onError={fail}
+            onPosted={(post, draftId) => { setError(""); setPosts((p) => [post, ...p]); if (draftId) dropDraft(draftId); }}
+          />
         ))}
       </div>}
+
+      {auth === "in" && drafts.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-minecraft text-indigo-300 mb-4">Drafts from Claude</h2>
+          <ul className="grid gap-3">
+            {drafts.map((draft) => <DraftRow key={draft.id} draft={draft} onOpen={openDraft} onDelete={dropDraft} />)}
+          </ul>
+        </section>
+      )}
 
       {auth === "in" && posts.length > 0 && (
         <section className="mt-12">
@@ -292,7 +327,7 @@ function BodyField({ value, onChange, onError }) {
 const DRAFT_KEY = "studio-blog-draft";
 const savedDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) ?? {}; } catch { return {}; } };
 
-function Composer({ type, hidden, onPosted, onError }) {
+function Composer({ ref, type, hidden, onPosted, onError }) {
   const isBlog = type.id === "blog";
   const [saved] = useState(() => (isBlog ? savedDraft() : {}));
   const [title, setTitle] = useState(saved.title ?? "");
@@ -303,6 +338,18 @@ function Composer({ type, hidden, onPosted, onError }) {
   const [done, setDone] = useState(false);
   const box = useFiles(type.files, type.imagesOnly, onError);
   const { files } = box;
+  const draftId = useRef(null); // the draft in the form, deleted once it is posted
+
+  useImperativeHandle(ref, () => ({
+    isEmpty: () => !(title + body + caption).trim(),
+    load: (draft) => {
+      draftId.current = draft.id;
+      setTitle(draft.title ?? "");
+      setBody(draft.body ?? "");
+      setCaption(draft.caption);
+      setDone(false);
+    },
+  }), [title, body, caption]);
 
   // A blog takes a while to write, so its words survive closing the tab.
   useEffect(() => {
@@ -328,7 +375,8 @@ function Composer({ type, hidden, onPosted, onError }) {
     setDone(false);
     try {
       const media = video ? [{ type: "youtube", public_id: video }] : files.map(({ media: { type, public_id } }) => ({ type, public_id }));
-      onPosted(await api("", { method: "POST", body: { kind, caption, media, ...(isBlog && { title, body }) } }));
+      onPosted(await api("", { method: "POST", body: { kind, caption, media, ...(isBlog && { title, body }) } }), draftId.current);
+      draftId.current = null;
       box.clear();
       setTitle("");
       setBody("");
@@ -375,6 +423,33 @@ function Composer({ type, hidden, onPosted, onError }) {
         {done && <p role="status" className="text-[#ffd48a]">It's up. Visitors will see it now.</p>}
       </div>
     </section>
+  );
+}
+
+function DraftRow({ draft, onOpen, onDelete }) {
+  const [asking, setAsking] = useState(null); // replace | delete
+  return (
+    <li className="st-row">
+      <div className="min-w-0 flex-1">
+        <div className="font-minecraft text-xs text-[#ffd48a]">{KIND_LABEL[draft.kind]} <span className="text-indigo-300">{timeAgo(draft.created_at)}</span></div>
+        {draft.title && <p className="mt-2 font-semibold break-words">{draft.title}</p>}
+        <p className="mt-2 text-gray-200 line-clamp-3 whitespace-pre-line break-words">{draft.caption || draft.body}</p>
+        {asking && <p className="mt-3 text-[#ffd48a]" role="status">{asking === "replace" ? "The form already has something in it. Replace it with this draft?" : "Delete this draft for good?"}</p>}
+        <div className="flex flex-wrap gap-2 mt-3">
+          {asking ? (
+            <>
+              <button type="button" className={`st-quiet ${asking === "delete" ? "st-danger" : ""}`} onClick={() => { setAsking(null); if (asking === "delete") onDelete(draft.id); else onOpen(draft, true); }}>{asking === "delete" ? "Delete" : "Replace"}</button>
+              <button type="button" className="st-quiet" onClick={() => setAsking(null)}>Cancel</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="st-quiet" onClick={() => { if (!onOpen(draft)) setAsking("replace"); }}>Review and post</button>
+              <button type="button" className="st-quiet" onClick={() => setAsking("delete")}>Delete</button>
+            </>
+          )}
+        </div>
+      </div>
+    </li>
   );
 }
 
