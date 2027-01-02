@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import ExperienceCard from "../components/ExperienceCard";
 import { getContent, loadContent } from "../content";
 import GamePicker from "./GamePicker";
@@ -143,6 +144,36 @@ function SkillsForm({ item, busy, onSave, onCancel }) {
   );
 }
 
+const SECTION_NAMES = { projects: "Projects", experience: "Experience", skills: "Skills" };
+
+/* The order of the sections, which the menu at the top of the site follows. */
+function SectionOrder({ items, save, onError }) {
+  const [busy, setBusy] = useState(false);
+  const move = async (at, by) => {
+    const next = [...items];
+    [next[at], next[at + by]] = [next[at + by], next[at]];
+    setBusy(true);
+    try { await save(next); } catch (err) { onError(err); }
+    setBusy(false);
+  };
+  return (
+    <section className="mb-12" aria-label="Order of the sections">
+      <h2 className="font-minecraft text-indigo-300 mb-4">Order of the sections</h2>
+      <ol className="grid gap-2">
+        {items.map((name, i) => (
+          <li key={name} className="st-row items-center">
+            <p className="flex-1 font-semibold">{SECTION_NAMES[name]}</p>
+            <div className="flex gap-2">
+              <button type="button" className="st-quiet" disabled={busy || i === 0} aria-label={`Move ${SECTION_NAMES[name]} up`} onClick={() => move(i, -1)}><ChevronUp size={18} /></button>
+              <button type="button" className="st-quiet" disabled={busy || i === items.length - 1} aria-label={`Move ${SECTION_NAMES[name]} down`} onClick={() => move(i, 1)}><ChevronDown size={18} /></button>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 /* Everything on the home page that can be changed here. */
 export default function HomeEditor({ onError }) {
   const [content, setContent] = useState(null);
@@ -169,6 +200,7 @@ export default function HomeEditor({ onError }) {
       {!content && !trouble && <p className="text-gray-300">Loading…</p>}
       {content && (
         <>
+          <SectionOrder {...section("order")} />
           <ListEditor
             {...section("experience")} title="Experience" one="job" editor={ExperienceForm}
             name={(exp) => exp.role} about={(exp) => `${exp.company}, ${exp.duration}`}

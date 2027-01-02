@@ -2,7 +2,7 @@ import { requireAdmin } from "./auth.js";
 import { database, tableMaker } from "./db.js";
 import { HttpError } from "./http.js";
 
-/* The home page's projects, skills and experience, edited in the studio. Each is one list, in the order it is
+/* The home page's projects, skills and experience, and the order those three come in, edited in the studio. Each is one list, in the order it is
    shown. A section that was never saved is null, and the site then shows what it was built with (src/assets/info). */
 const table = tableMaker("content (section TEXT PRIMARY KEY, items JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())");
 
@@ -34,7 +34,10 @@ const shape = (fields) => (value) => {
 };
 const milliseconds = (value) => (Number.isInteger(value) && value >= 1000 && value <= 60000 ? value : undefined);
 
+const MOVABLE = ["projects", "experience", "skills"];
+
 const SECTIONS = {
+  order: (name) => { if (!MOVABLE.includes(name)) throw bad("Unknown section."); return name; },
   projects: shape({
     title: text(80, true), description: text(600, true), img: picture, cover: text(40), duration: milliseconds,
     live: link, github: link, github2: link, pypi: link, techstack: list(20, text(40)),
@@ -61,6 +64,7 @@ export async function content(request, env, section) {
   const sent = (await request.json().catch(() => null))?.items;
   if (!Array.isArray(sent)) throw bad("The list is missing.");
   const items = list(60, SECTIONS[section])(sent, section) ?? [];
+  if (section === "order" && (items.length !== MOVABLE.length || new Set(items).size !== MOVABLE.length)) throw bad("The order needs every section once.");
   const query = database(env);
   await table(query);
   await query("INSERT INTO content (section, items) VALUES ($1, $2) ON CONFLICT (section) DO UPDATE SET items = EXCLUDED.items, updated_at = now()", [section, JSON.stringify(items)]);

@@ -3,11 +3,11 @@ import experience from "./assets/info/experience.json";
 import projects from "./assets/info/project.json";
 import skills from "./assets/info/skills.json";
 
-/* Projects, skills and experience. They come from the backend, where the studio edits them. Until it has answered,
+/* Projects, skills and experience, and the order of those sections. They come from the backend, where the studio edits them. Until it has answered,
    and for anything never saved there, the site shows what the last visit got, or else the files it was built with. */
 const API = import.meta.env.VITE_API_BASE_URL;
 const CACHE_KEY = "site-content";
-const BUILT_IN = { projects, skills, experience };
+const BUILT_IN = { projects, skills, experience, order: ["projects", "experience", "skills"] };
 
 function pick(saved) {
   return Object.fromEntries(Object.entries(BUILT_IN).map(([name, items]) => [name, Array.isArray(saved?.[name]) ? saved[name] : items]));

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-scroll";
 import { Menu, X } from "lucide-react";
+import { useContent } from "../content";
 import { unseenPosts, usePosts } from "../posts/feed";
 
 const Navbar = () => {
@@ -8,7 +9,7 @@ const Navbar = () => {
   const feed = usePosts();
   const hasNew = unseenPosts(feed).length > 0;
 
-  const links = ["about", "projects", "skills", "experience"];
+  const links = ["about", ...useContent("order")];
 
   // The posts have a page of their own, linked once there is something on it.
   const cookingLink = (className) =>
