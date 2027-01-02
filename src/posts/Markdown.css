@@ -1,0 +1,16 @@
+.md { font-size: 18px; line-height: 1.7; color: #dfe2f5; overflow-wrap: break-word; }
+.md > * + * { margin-top: 1.25em; }
+.md h2, .md h3, .md h4 { margin-top: 2em; line-height: 1.25; font-weight: 600; color: #fff; }
+.md h2 { font-size: 1.6em; } .md h3 { font-size: 1.3em; } .md h4 { font-size: 1.1em; }
+.md h2 + *, .md h3 + *, .md h4 + * { margin-top: 0.7em; }
+.md a { color: #a5b4fc; text-decoration: underline; text-underline-offset: 3px; }
+.md ul { list-style: square; } .md ol { list-style: decimal; }
+.md ul, .md ol { padding-left: 1.4em; } .md li + li { margin-top: 0.4em; } .md li::marker { color: #ffd48a; }
+.md img { display: block; max-width: 100%; max-height: 80vh; margin-inline: auto; }
+.md blockquote { padding: 4px 0 4px 20px; border-left: 4px solid #ffd48a; color: #f3e9cf; }
+.md code { padding: 2px 6px; font-size: 0.88em; background: #23265a; }
+.md pre { padding: 16px; overflow-x: auto; background: #0c0c22; border: 2px solid #33365e; line-height: 1.5; }
+.md pre code { padding: 0; background: none; }
+.md hr { border: 0; border-top: 2px dashed #4a5088; }
+.md table { display: block; overflow-x: auto; border-collapse: collapse; }
+.md th, .md td { padding: 8px 12px; border: 2px solid #33365e; text-align: left; }

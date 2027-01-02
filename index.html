@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      // a page of its own typed without its last slash would otherwise open the home page
+      if (/^\/(upload|cooking)$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search);
+    </script>
     <meta charset="UTF-8" />
     <!-- Google Tag Manager -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5C7D7CQF"></script>

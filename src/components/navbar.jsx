@@ -1,9 +1,23 @@
 import React, { useState } from "react";
 import { Link } from "react-scroll";
 import { Menu, X } from "lucide-react";
+import { unseenPosts, usePosts } from "../posts/feed";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const feed = usePosts();
+  const hasNew = unseenPosts(feed).length > 0;
+
+  const links = ["about", "projects", "skills", "experience"];
+
+  // The posts have a page of their own, linked once there is something on it.
+  const cookingLink = (className) =>
+    feed.posts.length > 0 && (
+      <a href="/cooking/" className={className}>
+        COOKING
+        {hasNew && <span role="img" aria-label="new" className="inline-block w-1.5 h-1.5 ml-1.5 mb-2 bg-[#ffd48a]" />}
+      </a>
+    );
 
   return (
     <nav className="w-full fixed top-0 left-0 z-50" role="navigation" aria-label="Main navigation">
@@ -23,53 +37,21 @@ const Navbar = () => {
 
         {/* Desktop menu */}
         <div className="hidden md:flex items-center gap-10">
-          <Link
-            to="about"
-            smooth={true}
-            duration={500}
-            spy={true}
-            offset={-80}
-            activeClass="text-indigo-400"
-            className="font-arcade text-md text-gray-300 hover:text-indigo-300 cursor-pointer select-none"
-          >
-            ABOUT
-          </Link>
-
-          <Link
-            to="projects"
-            smooth={true}
-            duration={500}
-            spy={true}
-            offset={-80}
-            activeClass="text-indigo-400"
-            className="font-arcade text-md text-gray-300 hover:text-indigo-300 cursor-pointer select-none"
-          >
-            PROJECTS
-          </Link>
-
-          <Link
-            to="skills"
-            smooth={true}
-            duration={500}
-            spy={true}
-            offset={-80}
-            activeClass="text-indigo-400"
-            className="font-arcade text-md text-gray-300 hover:text-indigo-300 cursor-pointer select-none"
-          >
-            SKILLS
-          </Link>
-
-          <Link
-            to="experience"
-            smooth={true}
-            duration={500}
-            spy={true}
-            offset={-80}
-            activeClass="text-indigo-400"
-            className="font-arcade text-md text-gray-300 hover:text-indigo-300 cursor-pointer select-none"
-          >
-            EXPERIENCE
-          </Link>
+          {links.map((id) => (
+            <Link
+              key={id}
+              to={id}
+              smooth={true}
+              duration={500}
+              spy={true}
+              offset={-80}
+              activeClass="text-indigo-400"
+              className="font-arcade text-md text-gray-300 hover:text-indigo-300 cursor-pointer select-none"
+            >
+              {id.toUpperCase()}
+            </Link>
+          ))}
+          {cookingLink("font-arcade text-md text-gray-300 hover:text-indigo-300 select-none")}
         </div>
 
         {/* Mobile toggle */}
@@ -86,49 +68,20 @@ const Navbar = () => {
       {/* Mobile dropdown (no background) */}
       {open && (
         <div className="md:hidden py-3 px-4 flex flex-col gap-4">
-          <Link
-            to="about"
-            smooth={true}
-            duration={500}
-            offset={-80}
-            className="font-arcade text-gray-300 text-lg hover:text-indigo-300 cursor-pointer select-none"
-            onClick={() => setOpen(false)}
-          >
-            ABOUT
-          </Link>
-
-          <Link
-            to="projects"
-            smooth={true}
-            duration={500}
-            offset={-80}
-            className="font-arcade text-gray-300 text-lg hover:text-indigo-300 cursor-pointer select-none"
-            onClick={() => setOpen(false)}
-          >
-            PROJECTS
-          </Link>
-
-          <Link
-            to="skills"
-            smooth={true}
-            duration={500}
-            offset={-80}
-            className="font-arcade text-gray-300 text-lg hover:text-indigo-300 cursor-pointer select-none"
-            onClick={() => setOpen(false)}
-          >
-            SKILLS
-          </Link>
-
-          <Link
-            to="experience"
-            smooth={true}
-            duration={500}
-            offset={-80}
-            className="font-arcade text-gray-300 text-lg hover:text-indigo-300 cursor-pointer select-none"
-            onClick={() => setOpen(false)}
-          >
-            EXPERIENCE
-          </Link>
+          {links.map((id) => (
+            <Link
+              key={id}
+              to={id}
+              smooth={true}
+              duration={500}
+              offset={-80}
+              className="font-arcade text-gray-300 text-lg hover:text-indigo-300 cursor-pointer select-none"
+              onClick={() => setOpen(false)}
+            >
+              {id.toUpperCase()}
+            </Link>
+          ))}
+          {cookingLink("font-arcade text-gray-300 text-lg hover:text-indigo-300 select-none")}
         </div>
       )}
     </nav>

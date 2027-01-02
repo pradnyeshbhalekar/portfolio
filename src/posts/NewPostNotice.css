@@ -1,0 +1,16 @@
+/* ── The notification on the home screen ── */
+.np-wrap { position: absolute; z-index: 45; top: 68px; left: 0; right: 0; max-width: 80rem; margin: 0 auto; padding: 0 16px; pointer-events: none; }
+.np { display: flex; width: min(380px, 100%); pointer-events: auto; background: #1b1e3a; border: 2px solid #4a5088; color: #e4e7ff; animation: np-drop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.8s both; }
+.np:hover { border-color: #a5b4fc; }
+@keyframes np-drop { from { opacity: 0; transform: translateY(-24px); } }
+.np-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 8px; text-align: left; }
+.np-open img { flex: none; width: 48px; height: 48px; object-fit: cover; }
+.np-title { display: block; font-size: 13px; color: #ffd48a; }
+.np-text { display: block; margin-top: 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-close { flex: none; display: grid; place-items: center; width: 44px; color: #9aa0d4; }
+.np-close:hover { color: #fff; }
+
+.np a:focus-visible, .np button:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .np { animation: none; } }
+/* the phone menu has no background, so the notification makes way for it */
+nav:has([aria-expanded="true"]) + * .np-wrap { display: none; }
