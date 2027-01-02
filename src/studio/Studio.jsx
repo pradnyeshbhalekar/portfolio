@@ -130,7 +130,7 @@ export default function Studio() {
   return (
     <main className="st">
       <header className="flex items-center justify-between gap-4 mb-8">
-        <h1 className="font-arcade text-3xl text-indigo-400">UPLOAD</h1>
+        <h1 className="font-arcade text-3xl text-indigo-400">STUDIO</h1>
         {auth === "in" && <button type="button" className="st-quiet" onClick={signOut}>Sign out</button>}
       </header>
 

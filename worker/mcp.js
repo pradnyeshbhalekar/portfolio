@@ -6,7 +6,7 @@ import { HttpError, setting } from "./http.js";
 import { database, listPosts, readPost } from "./posts.js";
 
 /* The MCP server at /api/mcp, for Claude. Its key (MCP_TOKEN) can read posts and save drafts and nothing
-   else: publishing, changing and deleting need the Google sign-in on the upload page. */
+   else: publishing, changing and deleting need the Google sign-in in the studio. */
 const digest = async (text) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].join();
 
 async function requireKey(request, env) {
@@ -32,7 +32,7 @@ function server(env) {
   const mcp = new McpServer({ name: "pradnyesh-portfolio", version: "1.0.0" });
   const reading = { readOnlyHint: true, openWorldHint: false };
   const writing = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
-  const saved = "Saved as a draft. It is not public: Pradnyesh can review and post it at https://pradnyesh.dev/upload";
+  const saved = "Saved as a draft. It is not public: Pradnyesh can review and post it at https://pradnyesh.dev/studio";
 
   mcp.registerTool("list_posts", {
     description: "List the public posts on pradnyesh.dev, newest first, 12 at a time. Blogs come without their text; get_post has it.",

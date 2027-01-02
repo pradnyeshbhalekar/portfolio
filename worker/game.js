@@ -2,7 +2,7 @@ import { requireAdmin } from "./auth.js";
 import { HttpError } from "./http.js";
 import { database } from "./posts.js";
 
-/* The game shown on the home page, picked on the upload page. Anybody can read it, the admin changes it. */
+/* The game shown on the home page, picked in the studio. Anybody can read it, the admin changes it. */
 let ready; // the table is made the first time this runs
 function table(query) {
   ready ??= query(`CREATE TABLE IF NOT EXISTS now_playing (

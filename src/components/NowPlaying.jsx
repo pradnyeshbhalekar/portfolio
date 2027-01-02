@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-/* The game being played at the moment, picked on the upload page. Without one there is nothing here. */
+/* The game being played at the moment, picked in the studio. Without one there is nothing here. */
 export default function NowPlaying() {
   const [game, setGame] = useState(null);
 

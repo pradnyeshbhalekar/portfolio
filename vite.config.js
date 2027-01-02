@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react(),],
   build: {
-    // the portfolio, the posts at /cooking/, and the studio at /upload/ where posts are made
-    rollupOptions: { input: ['index.html', 'cooking/index.html', 'upload/index.html'] },
+    // the portfolio, the posts at /cooking/, and the studio at /studio/ where posts are made
+    rollupOptions: { input: ['index.html', 'cooking/index.html', 'studio/index.html'] },
   },
 })

@@ -2,7 +2,7 @@ import { HttpError } from "./http.js";
 import { randomHex } from "./media.js";
 
 /* Posts that Claude has written and nobody has approved. They have a table of their own, which the public
-   pages never read. Publishing one means posting it from the upload page, like any other post. */
+   pages never read. Publishing one means posting it from the studio, like any other post. */
 const MOST = 50;
 const LIMITS = { caption: 2200, title: 140, body: 100_000 };
 
