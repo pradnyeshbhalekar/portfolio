@@ -4,18 +4,20 @@ const TOKEN_KEY = "studio-token";
 export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
 export const setToken = (token) => (token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY));
 
-// Calls the posts API. A 401 means Google's one-hour sign-in ran out; `signedOut` marks it for the page.
-export async function api(path = "", { method = "GET", body } = {}) {
+export const api = (path = "", options) => call(`/api/posts${path}`, options);
+
+// Calls the backend. A 401 means Google's one-hour sign-in ran out; `signedOut` marks it for the page.
+export async function call(path, { method = "GET", body } = {}) {
   const token = getToken();
   let res;
   try {
-    res = await fetch(`${API}/api/posts${path}`, {
+    res = await fetch(`${API}${path}`, {
       method,
       headers: { ...(token && { Authorization: `Bearer ${token}` }), ...(body && { "Content-Type": "application/json" }) },
       body: body && JSON.stringify(body),
     });
   } catch {
-    throw new Error("Can't reach the backend. Check your connection, and that portfolio-be is running on Render.");
+    throw new Error("Can't reach the backend. Check your connection.");
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

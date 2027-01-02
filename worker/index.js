@@ -1,7 +1,7 @@
 import { HttpError } from "./http.js";
 import { mcp } from "./mcp.js";
 import { posts } from "./posts.js";
-import { nowPlaying } from "./spotify.js";
+import { game } from "./game.js";
 
 // The other places the site is served from; on pradnyesh.dev itself none of this is needed.
 const ORIGINS = ["http://localhost:5173", "https://pradnyesh.dev", "https://pradnyesh.site", "https://pradnyesh-bhalekar.onrender.com"];
@@ -14,7 +14,7 @@ function cors(request) {
 async function answer(request, env) {
   const { pathname } = new URL(request.url);
   if (pathname === "/api/health") return Response.json({ status: "ok" });
-  if (pathname === "/api/spotify/now-playing" && request.method === "GET") return nowPlaying(env);
+  if (pathname === "/api/now-playing") return game(request, env);
   if (pathname === "/api/mcp") return mcp(request, env);
   const inPosts = pathname.match(/^\/api\/posts(?:\/(.*))?$/);
   if (inPosts) return posts(request, env, inPosts[1] ?? "");
@@ -27,7 +27,7 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
-        headers: { ...headers, "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "86400" },
+        headers: { ...headers, "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "86400" },
       });
     }
     let response;

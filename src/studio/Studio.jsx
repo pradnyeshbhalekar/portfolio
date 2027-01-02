@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
 import { KIND_LABEL, timeAgo } from "../posts/feed";
+import GamePicker from "./GamePicker";
 import { LIMITS, api, getToken, setToken, uploadFile } from "./api";
 import "./studio.css";
 
@@ -36,7 +37,7 @@ function loadGoogle() {
 
 function SignIn({ onToken }) {
   const buttonRef = useRef(null);
-  const [status, setStatus] = useState("Waking up the backend. This can take a minute.");
+  const [status, setStatus] = useState("Loading sign-in…");
 
   useEffect(() => {
     let live = true;
@@ -139,6 +140,8 @@ export default function Studio() {
 
       {/* nobody else gets to see this; kept when a sign-in runs out, so that never costs a draft */}
       {entered && <div hidden={auth !== "in"}>
+        <GamePicker onError={fail} />
+        <h2 className="font-minecraft text-indigo-300 mb-4">New post</h2>
         <div className="st-tabs" role="group" aria-label="What to post">
           {TYPES.map((t) => <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => setType(t.id)}>{t.tab}</button>)}
         </div>

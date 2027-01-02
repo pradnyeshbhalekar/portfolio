@@ -1,8 +1,7 @@
 import React from "react";
 import PS5 from "../components/PS5";
-import NowPlayingVinyl from "../components/NowPlayingVinyl";
 import { Mail, CalendarDays, FileText, Github, Linkedin, Instagram } from "lucide-react";
-import NowPlayingWidget from "../components/NowPlayingWidget";
+import NowPlaying from "../components/NowPlaying";
 import CatIdle from "../components/CatIdle";
 import CityWindow from "../components/CityWindow";
 import { useInView } from "../hooks/useInView";
@@ -98,10 +97,8 @@ const AboutMe = () => {
           </div>
 
           {/* Now Playing fades in */}
-          <div className={`mt-6 flex justify-center opacity-90 anim-fade-in delay-700 ${v}`}>
-            <div className="scale-75 origin-center">
-              <NowPlayingWidget />
-            </div>
+          <div className={`anim-fade-in delay-700 ${v}`}>
+            <NowPlaying />
           </div>
         </div>
       </div>
