@@ -1,0 +1,13 @@
+{
+  // The site and its API in one Worker: /api/* runs worker/index.js, everything else is a file from dist.
+  "name": "portfolio",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true, // the settings live in the Cloudflare dashboard
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+}
