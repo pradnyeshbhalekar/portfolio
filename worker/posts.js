@@ -1,8 +1,9 @@
-import { neon } from "@neondatabase/serverless";
 import { requireAdmin } from "./auth.js";
+import { database } from "./db.js";
 import { deleteDraft, listDrafts } from "./drafts.js";
 import { HttpError, setting } from "./http.js";
 import { PUBLIC_ID, config, describe, randomHex, remove, signedUpload } from "./media.js";
+import { renewSession } from "./session.js";
 
 /* The posts API. Anybody can read and be counted as a view; everything else is for the admin. Tables: schema.sql */
 const PAGE = 12;
@@ -110,12 +111,6 @@ async function find(query, id) {
 
 export const readPost = async (env, query, id) => publicPost(env, await find(query, id));
 
-export function database(env) {
-  const url = setting(env, "DATABASE_URL");
-  if (!url) throw new HttpError(503, "The database isn't set up: DATABASE_URL is needed.");
-  return neon(url).query;
-}
-
 async function add(env, query, data) {
   if (!isKind(data.kind)) throw bad("Unknown kind of post.");
   const post = { id: newId(), kind: data.kind, ...clean(data.kind, data), created_at: new Date().toISOString() };
@@ -151,7 +146,7 @@ export async function posts(request, env, path) {
   // what the studio needs to show Google's button (a client ID is public by design)
   if (route === "GET studio") return Response.json({ google_client_id: setting(env, "GOOGLE_CLIENT_ID") });
   // lets the studio check a sign-in before showing the composer
-  if (route === "GET me") return Response.json({ ok: true });
+  if (route === "GET me") return renewSession(request, env);
   if (route === "POST upload") {
     if (!config(env)) throw new HttpError(503, "Uploads aren't set up: the CLOUDINARY_ settings are needed.");
     const { type } = await bodyOf(request);

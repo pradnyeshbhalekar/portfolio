@@ -1,3 +1,4 @@
+import { tableMaker } from "./db.js";
 import { HttpError } from "./http.js";
 import { randomHex } from "./media.js";
 
@@ -6,18 +7,14 @@ import { randomHex } from "./media.js";
 const MOST = 50;
 const LIMITS = { caption: 2200, title: 140, body: 100_000 };
 
-let ready; // the table is made the first time this runs
-function table(query) {
-  ready ??= query(`CREATE TABLE IF NOT EXISTS drafts (
-    id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL,
-    caption TEXT NOT NULL DEFAULT '',
-    title TEXT,
-    body TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-  )`).catch((err) => { ready = undefined; throw err; });
-  return ready;
-}
+const table = tableMaker(`drafts (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  caption TEXT NOT NULL DEFAULT '',
+  title TEXT,
+  body TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)`);
 
 export async function listDrafts(query) {
   await table(query);

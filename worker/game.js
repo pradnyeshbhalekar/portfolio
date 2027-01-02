@@ -1,16 +1,9 @@
 import { requireAdmin } from "./auth.js";
+import { database, tableMaker } from "./db.js";
 import { HttpError } from "./http.js";
-import { database } from "./posts.js";
 
 /* The game shown on the home page, picked in the studio. Anybody can read it, the admin changes it. */
-let ready; // the table is made the first time this runs
-function table(query) {
-  ready ??= query(`CREATE TABLE IF NOT EXISTS now_playing (
-    one BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (one),
-    game JSONB NOT NULL
-  )`).catch((err) => { ready = undefined; throw err; });
-  return ready;
-}
+const table = tableMaker("now_playing (one BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (one), game JSONB NOT NULL)");
 
 function clean(data) {
   const words = (name, longest) => (typeof data?.[name] === "string" ? data[name].trim().slice(0, longest) : "");

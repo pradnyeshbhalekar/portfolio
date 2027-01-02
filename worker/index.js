@@ -1,6 +1,9 @@
 import { HttpError } from "./http.js";
+import { requireAdmin } from "./auth.js";
+import { searchGames } from "./igdb.js";
 import { mcp } from "./mcp.js";
 import { posts } from "./posts.js";
+import { endSession, startSession } from "./session.js";
 import { game } from "./game.js";
 
 // The other places the site is served from; on pradnyesh.dev itself none of this is needed.
@@ -15,6 +18,9 @@ async function answer(request, env) {
   const { pathname } = new URL(request.url);
   if (pathname === "/api/health") return Response.json({ status: "ok" });
   if (pathname === "/api/now-playing") return game(request, env);
+  if (pathname === "/api/games" && request.method === "GET") return searchGames(request, env);
+  if (pathname === "/api/session" && request.method === "POST") return startSession(env, await requireAdmin(request, env));
+  if (pathname === "/api/session" && request.method === "DELETE") return endSession(request, env);
   if (pathname === "/api/mcp") return mcp(request, env);
   const inPosts = pathname.match(/^\/api\/posts(?:\/(.*))?$/);
   if (inPosts) return posts(request, env, inPosts[1] ?? "");

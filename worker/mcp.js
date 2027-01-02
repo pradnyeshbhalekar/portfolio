@@ -1,9 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
+import { database } from "./db.js";
 import { addDraft, listDrafts } from "./drafts.js";
 import { HttpError, setting } from "./http.js";
-import { database, listPosts, readPost } from "./posts.js";
+import { listPosts, readPost } from "./posts.js";
 
 /* The MCP server at /api/mcp, for Claude. Its key (MCP_TOKEN) can read posts and save drafts and nothing
    else: publishing, changing and deleting need the Google sign-in in the studio. */

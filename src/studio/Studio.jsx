@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useImperativeHandle, use
 import { ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
 import { KIND_LABEL, timeAgo } from "../posts/feed";
 import GamePicker from "./GamePicker";
-import { LIMITS, api, getToken, setToken, uploadFile } from "./api";
+import { LIMITS, api, signIn, signOut, uploadFile } from "./api";
 import "./studio.css";
 
 const Markdown = lazy(() => import("../posts/Markdown"));
@@ -65,7 +65,7 @@ function SignIn({ onToken }) {
 }
 
 export default function Studio() {
-  const [auth, setAuth] = useState(() => (getToken() ? "checking" : "out")); // out | checking | in
+  const [auth, setAuth] = useState("checking"); // out | checking | in
   const [entered, setEntered] = useState(false); // the backend has let this person in, so there may be a draft to keep
   const [error, setError] = useState("");
   const [posts, setPosts] = useState([]);
@@ -75,29 +75,41 @@ export default function Studio() {
   const [drafts, setDrafts] = useState([]); // written by Claude, waiting to be looked over
   const forms = useRef({}); // type id → its Composer
 
-  // Anything that fails lands here. An expired sign-in brings Google's button back, and the draft stays put.
+  // Anything that fails lands here. A sign-in that has run out brings Google's button back, and the draft stays put.
   const fail = useCallback((err) => {
     setError(err.message);
-    if (err.signedOut) { setToken(null); setAuth("out"); }
+    if (err.signedOut) setAuth("out");
   }, []);
 
   const enter = useCallback(
     () =>
       api("/me")
         .then(() => { setAuth("in"); setEntered(true); return Promise.all([api(), api("/views"), api("/drafts").catch(() => ({ drafts: [] }))]); })
-        .then(([feed, counts, waiting]) => { setPosts(feed.posts); setNext(feed.next); setViews(counts); setDrafts(waiting.drafts); })
-        .catch((err) => { setToken(null); setAuth("out"); setError(err.message); }),
+        .then(([feed, counts, waiting]) => { setPosts(feed.posts); setNext(feed.next); setViews(counts); setDrafts(waiting.drafts); }),
     []
   );
 
-  const onToken = useCallback((token) => { setError(""); setToken(token); setAuth("checking"); enter(); }, [enter]);
+  const onToken = useCallback(async (token) => {
+    setError("");
+    setAuth("checking");
+    try {
+      await signIn(token);
+      await enter();
+    } catch (err) {
+      setAuth("out");
+      setError(err.message);
+    }
+  }, [enter]);
 
-  // Pick up where a refresh left off.
+  // Somebody who signed in before is still signed in.
   const resumed = useRef(false);
   useEffect(() => {
-    if (resumed.current || !getToken()) return;
+    if (resumed.current) return;
     resumed.current = true;
-    enter();
+    enter().catch((err) => {
+      setAuth("out");
+      if (!err.signedOut) setError(err.message); // not being signed in yet is nothing to report
+    });
   }, [enter]);
 
   const older = async () => {
@@ -108,7 +120,11 @@ export default function Studio() {
     } catch (err) { fail(err); }
   };
 
-  const signOut = () => { window.google?.accounts?.id.disableAutoSelect(); setToken(null); setAuth("out"); setEntered(false); setPosts([]); setNext(null); setDrafts([]); };
+  const leave = async () => {
+    try { await signOut(); } catch (err) { setError(`Couldn't sign out. ${err.message}`); return; }
+    window.google?.accounts?.id.disableAutoSelect();
+    setAuth("out"); setEntered(false); setPosts([]); setNext(null); setDrafts([]);
+  };
 
   const dropDraft = async (id) => {
     try {
@@ -131,7 +147,7 @@ export default function Studio() {
     <main className="st">
       <header className="flex items-center justify-between gap-4 mb-8">
         <h1 className="font-arcade text-3xl text-indigo-400">STUDIO</h1>
-        {auth === "in" && <button type="button" className="st-quiet" onClick={signOut}>Sign out</button>}
+        {auth === "in" && <button type="button" className="st-quiet" onClick={leave}>Sign out</button>}
       </header>
 
       {error && <p className="st-error" role="alert">{error}</p>}

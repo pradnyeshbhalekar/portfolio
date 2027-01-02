@@ -1,13 +1,28 @@
 const API = import.meta.env.VITE_API_BASE_URL;
 const TOKEN_KEY = "studio-token";
 
-export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
-export const setToken = (token) => (token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY));
+// On the site itself a cookie that scripts can't see keeps the studio signed in. Anywhere else (npm run dev)
+// browsers don't send that cookie, so there Google's own one-hour sign-in is used.
+const HAS_COOKIE = Boolean(API) && new URL(API, window.location.href).origin === window.location.origin;
+
+const getToken = () => sessionStorage.getItem(TOKEN_KEY);
+const setToken = (token) => (token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY));
 
 export const api = (path = "", options) => call(`/api/posts${path}`, options);
 
-// Calls the backend. A 401 means Google's one-hour sign-in ran out; `signedOut` marks it for the page.
-export async function call(path, { method = "GET", body } = {}) {
+export async function signIn(token) {
+  setToken(token);
+  if (!HAS_COOKIE) return;
+  try { await call("/api/session", { method: "POST" }); } finally { setToken(null); }
+}
+
+export async function signOut() {
+  setToken(null);
+  if (HAS_COOKIE) await call("/api/session", { method: "DELETE" });
+}
+
+// Calls the backend. A 401 means the sign-in ran out; `signedOut` marks it for the page.
+export async function call(path, { method = "GET", body, signal } = {}) {
   const token = getToken();
   let res;
   try {
@@ -15,6 +30,7 @@ export async function call(path, { method = "GET", body } = {}) {
       method,
       headers: { ...(token && { Authorization: `Bearer ${token}` }), ...(body && { "Content-Type": "application/json" }) },
       body: body && JSON.stringify(body),
+      signal,
     });
   } catch {
     throw new Error("Can't reach the backend. Check your connection.");

@@ -1,8 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import { call } from "./api";
 
-// Wikipedia knows practically every game, with its box art, and needs no account.
+// IGDB, or Wikipedia for as long as IGDB isn't set up or isn't answering.
 async function searchGames(term, signal) {
+  try {
+    return (await call(`/api/games?${new URLSearchParams({ q: term })}`, { signal })).games;
+  } catch (err) {
+    if (signal.aborted || err.signedOut) throw err;
+    return searchWikipedia(term, signal);
+  }
+}
+
+// Knows practically every game, with its box art, and needs no account.
+async function searchWikipedia(term, signal) {
   const res = await fetch(`https://en.wikipedia.org/w/api.php?${new URLSearchParams({
     action: "query", format: "json", origin: "*",
     generator: "search", gsrsearch: `${term} video game`, gsrlimit: 15,
@@ -55,10 +65,10 @@ export default function GamePicker({ onError }) {
     const timer = setTimeout(() => {
       searchGames(wanted, controller.signal)
         .then((games) => setFound({ games }))
-        .catch((err) => { if (!controller.signal.aborted) setFound({ trouble: err instanceof TypeError ? "Couldn't reach the game search. Check your connection." : err.message }); });
+        .catch((err) => { if (controller.signal.aborted) return; if (err.signedOut) onError(err); else setFound({ trouble: err instanceof TypeError ? "Couldn't reach the game search. Check your connection." : err.message }); });
     }, 400);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [wanted]);
+  }, [wanted, onError]);
 
   const save = async (next) => {
     setBusy(true);
@@ -73,6 +83,8 @@ export default function GamePicker({ onError }) {
       setBusy(false);
     }
   };
+
+  const pick = ({ title, image, url }) => save({ title, image, url });
 
   const shown = wanted.length >= 2 ? found : null;
   return (
@@ -95,7 +107,7 @@ export default function GamePicker({ onError }) {
           {shown && (
             <ul className="grid gap-2 mt-3">
               {shown.games?.map((g) => (
-                <li key={g.url}><button type="button" className="st-game" disabled={busy} onClick={() => save(g)}><Game game={g} /></button></li>
+                <li key={g.url}><button type="button" className="st-game" disabled={busy} onClick={() => pick(g)}><Game game={g} /></button></li>
               ))}
               <li><button type="button" className="st-quiet" disabled={busy} onClick={() => save({ title: wanted })}>Use “{wanted}” without a cover</button></li>
             </ul>
