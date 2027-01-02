@@ -7,6 +7,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
    --s is the scale of the PS5 scene (see Aboutme.jsx), so the pill stays on the TV at every size. */
 export default function NowPlaying() {
   const [game, setGame] = useState(null);
+  const [noCover, setNoCover] = useState(false);
 
   useEffect(() => {
     if (!API_BASE_URL) return;
@@ -26,7 +27,11 @@ export default function NowPlaying() {
         title={`Currently playing: ${game.title}`}
         className={`pointer-events-auto flex items-center gap-1 lg:gap-1.5 min-w-0 max-w-full px-2 lg:px-2.5 py-1 rounded-full bg-[#1b1e3a] border border-[#4a5088] text-white text-[10px] lg:text-xs xl:text-sm font-medium leading-tight ${game.url ? "hover:border-[#ffd48a] transition-colors" : ""}`}
       >
-        <Gamepad2 className="flex-none w-3 h-3 lg:w-3.5 lg:h-3.5 xl:w-4 xl:h-4 text-[#7ddc8a]" aria-hidden="true" />
+        {game.image && !noCover ? (
+          <img src={game.image} alt="" onError={() => setNoCover(true)} className="flex-none w-4 h-5 lg:w-5 lg:h-7 xl:w-6 xl:h-8 object-cover rounded-sm" />
+        ) : (
+          <Gamepad2 className="flex-none w-3 h-3 lg:w-3.5 lg:h-3.5 xl:w-4 xl:h-4 text-[#7ddc8a]" aria-hidden="true" />
+        )}
         <span className="sr-only">Currently playing: </span>
         <span className="truncate">{game.title}</span>
       </Pill>
