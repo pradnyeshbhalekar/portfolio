@@ -53,6 +53,7 @@ const AboutMe = () => {
               <div className="absolute translate-y-[4rem] lg:translate-y-[6.8rem] xl:translate-y-[8rem] scale-[1.2] lg:scale-[1.36] xl:scale-[1.6]">
                 <CatIdle />
               </div>
+              <NowPlaying />
             </div>
           </div>
         </div>
@@ -94,11 +95,6 @@ const AboutMe = () => {
                 </span>
               </a>
             ))}
-          </div>
-
-          {/* Now Playing fades in */}
-          <div className={`anim-fade-in delay-700 ${v}`}>
-            <NowPlaying />
           </div>
         </div>
       </div>
