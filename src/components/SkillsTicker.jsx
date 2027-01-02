@@ -1,5 +1,5 @@
 import React from "react";
-import skillsData from "../assets/info/skills.json";
+import { useContent } from "../content";
 import CatPlaying from "./CatPlaying";
 
 const CATEGORY_COLORS = {
@@ -11,7 +11,11 @@ const CATEGORY_COLORS = {
   "Additional Skills":          { dot: "bg-teal-400",   tag: "bg-teal-500/10 text-teal-200 border-teal-500/20" },
 };
 
+// for groups with a name of their own
+const OTHER_COLORS = Object.values(CATEGORY_COLORS).slice(1);
+
 export default function SkillsTicker() {
+  const groups = useContent("skills");
   return (
     <section id="skills" className="w-full bg-gray-900 text-white px-6 py-20 relative">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" />
@@ -29,8 +33,8 @@ export default function SkillsTicker() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {skillsData.map((cat, i) => {
-            const color = CATEGORY_COLORS[cat.category] ?? { dot: "bg-gray-400", tag: "bg-gray-500/10 text-gray-200 border-gray-500/20" };
+          {groups.map((cat, i) => {
+            const color = CATEGORY_COLORS[cat.category] ?? OTHER_COLORS[i % OTHER_COLORS.length];
             return (
               <div
                 key={i}
@@ -41,7 +45,7 @@ export default function SkillsTicker() {
                   <h3 className="text-gray-300 text-sm font-semibold tracking-wide">{cat.category}</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {cat.skills.map((skill, j) => (
+                  {cat.skills?.map((skill, j) => (
                     <span
                       key={j}
                       className={`px-3 py-1 rounded-full border text-xs font-medium ${color.tag}`}

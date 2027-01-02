@@ -5,7 +5,7 @@ import CatSleep from "../components/CatSleep";
 import FinlytCover from "../components/FinlytCover";
 import { FormGenCover, GameLobbyCover, LoopLearnCover, PasskeyCover, ReachrCover, StratixCover, VibexxCover } from "../components/ProjectCovers";
 
-// Projects with a live, animated cover instead of a still image (set "cover" in project.json).
+// Projects with a live, animated cover instead of a still image (its "cover").
 const COVERS = {
   finlyt: FinlytCover,
   reachr: ReachrCover,
@@ -16,14 +16,15 @@ const COVERS = {
   formgen: FormGenCover,
   stratix: StratixCover,
 };
-import projectData from "../assets/info/project.json";
+import { useContent } from "../content";
 import { registerTools, scrollToSection } from "../webmcp";
 
 const AUTO_TIME = 7000; // long enough for a cover to play through
 
 const Projects = () => {
-  const [projects, setProjects] = useState([]);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const projects = useContent("projects");
+  const [chosen, setActiveIndex] = useState(0);
+  const activeIndex = chosen < projects.length ? chosen : 0; // the list can get shorter when the latest one arrives
   const [showDetails, setShowDetails] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -34,10 +35,6 @@ const Projects = () => {
 
   const progressRef = React.useRef(0);
   const progressElementsRef = React.useRef([]);
-
-  useEffect(() => {
-    setProjects(projectData);
-  }, []);
 
   useEffect(() => {
     if (!cardRef.current) return;
@@ -61,7 +58,7 @@ const Projects = () => {
   }, [projects.length]);
 
   const nextProject = useCallback(() => {
-    setActiveIndex((prev) => (prev === projects.length - 1 ? 0 : prev + 1));
+    setActiveIndex((prev) => (prev >= projects.length - 1 ? 0 : prev + 1));
     setShowDetails(false);
     progressRef.current = 0;
   }, [projects.length]);
@@ -73,7 +70,7 @@ const Projects = () => {
   };
 
   // How long the current project stays up before the carousel moves on. A project can set
-  // its own "duration" (ms) in project.json; the rest use AUTO_TIME.
+  // its own "duration" (ms); the rest use AUTO_TIME.
   const slideTime = projects[activeIndex]?.duration ?? AUTO_TIME;
 
   useEffect(() => {
@@ -110,24 +107,24 @@ const Projects = () => {
             "Scroll to the projects section and open one project's details in the showcase. Pauses the auto-rotating carousel so the project stays on screen.",
           inputSchema: {
             type: "object",
-            properties: { title: { type: "string", enum: projectData.map((p) => p.title) } },
+            properties: { title: { type: "string", enum: projects.map((p) => p.title) } },
             required: ["title"],
           },
           execute: async ({ title }) => {
-            const index = projectData.findIndex((p) => p.title.toLowerCase() === String(title).toLowerCase());
+            const index = projects.findIndex((p) => p.title.toLowerCase() === String(title).toLowerCase());
             if (index === -1) {
-              return { error: `Unknown project "${title}". Use one of: ${projectData.map((p) => p.title).join(", ")}.` };
+              return { error: `Unknown project "${title}". Use one of: ${projects.map((p) => p.title).join(", ")}.` };
             }
             setActiveIndex(index);
             setShowDetails(true);
             setIsPaused(true);
             progressRef.current = 0;
             scrollToSection("projects");
-            return { shown: projectData[index].title };
+            return { shown: projects[index].title };
           },
         },
       ]),
-    []
+    [projects]
   );
 
   if (projects.length === 0) return null;

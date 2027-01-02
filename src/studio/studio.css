@@ -39,3 +39,9 @@ body { background: #111827; color: #fff; }
 .st-tabs button:hover { border-color: #a5b4fc; }
 .st-tabs button[aria-pressed="true"] { background: #ffd48a; border-color: #ffd48a; color: #1c1a2e; font-weight: 600; }
 .st-preview { min-height: 200px; padding: 20px; border: 2px solid #4a5088; }
+.st-row > img.st-wide { width: 112px; height: 63px; }
+
+.st select { display: block; width: 100%; min-height: 48px; padding: 0 12px; font-size: 16px; background: #1b1e3a; border: 2px solid #4a5088; color: #fff; }
+.st-form { flex: 1; min-width: 0; display: grid; gap: 20px; }
+.st-earlier { display: grid; gap: 16px; padding: 16px; border: 2px solid #4a5088; }
+.st-site { padding: 16px; background: #111827; }

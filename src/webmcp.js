@@ -1,8 +1,6 @@
 import { scroller } from "react-scroll";
 import contactData from "./assets/info/contact.json";
-import projectData from "./assets/info/project.json";
-import experienceData from "./assets/info/experience.json";
-import skillsData from "./assets/info/skills.json";
+import { getContent } from "./content";
 
 // WebMCP (https://webmachinelearning.github.io/webmcp/) lets browser agents call page tools directly.
 // document.modelContext is the spec; navigator.modelContext is the older shape some browsers/polyfills expose.
@@ -44,7 +42,7 @@ export const portfolioTools = [
     inputSchema: { type: "object", properties: {} },
     annotations: readOnly,
     execute: async () => {
-      const current = experienceData.find((exp) => /present/i.test(exp.duration));
+      const current = getContent().experience.find((exp) => /present/i.test(exp.duration));
       return {
         name: "Pradnyesh Bhalekar",
         summary:
@@ -71,8 +69,8 @@ export const portfolioTools = [
     annotations: readOnly,
     execute: async ({ tech } = {}) => {
       const needle = tech?.trim().toLowerCase();
-      const projects = projectData
-        .filter((p) => !needle || p.techstack.some((t) => t.toLowerCase().includes(needle)))
+      const projects = getContent().projects
+        .filter((p) => !needle || p.techstack?.some((t) => t.toLowerCase().includes(needle)))
         .map(({ title, description, techstack, live, github, github2, pypi }) => ({
           title,
           description,
@@ -91,7 +89,7 @@ export const portfolioTools = [
     inputSchema: { type: "object", properties: {} },
     annotations: readOnly,
     execute: async () => ({
-      experience: experienceData.map((entry) => {
+      experience: getContent().experience.map((entry) => {
         const { _id, ...exp } = entry;
         return exp;
       }),
@@ -103,7 +101,7 @@ export const portfolioTools = [
     description: "Get Pradnyesh Bhalekar's skills grouped by category (AI and automation, languages, frameworks, databases, tools).",
     inputSchema: { type: "object", properties: {} },
     annotations: readOnly,
-    execute: async () => ({ skills: skillsData }),
+    execute: async () => ({ skills: getContent().skills }),
   },
   {
     name: "scroll_to_section",

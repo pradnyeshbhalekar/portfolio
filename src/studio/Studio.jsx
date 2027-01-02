@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
 import { KIND_LABEL, timeAgo } from "../posts/feed";
-import GamePicker from "./GamePicker";
+import HomeEditor from "./HomeEditor";
+import Stove from "./Stove";
 import { LIMITS, api, signIn, signOut, uploadFile } from "./api";
 import "./studio.css";
 
@@ -69,8 +70,10 @@ export default function Studio() {
   const [entered, setEntered] = useState(false); // the backend has let this person in, so there may be a draft to keep
   const [error, setError] = useState("");
   const [posts, setPosts] = useState([]);
+  const [notes, setNotes] = useState([]); // recent "Working on" posts, which may be further down than `posts` goes
   const [next, setNext] = useState(null);
   const [views, setViews] = useState({}); // post id → { total, week }
+  const [page, setPage] = useState("cooking"); // which page of the site is being edited: cooking | home
   const [type, setType] = useState("media");
   const [drafts, setDrafts] = useState([]); // written by Claude, waiting to be looked over
   const forms = useRef({}); // type id → its Composer
@@ -84,8 +87,8 @@ export default function Studio() {
   const enter = useCallback(
     () =>
       api("/me")
-        .then(() => { setAuth("in"); setEntered(true); return Promise.all([api(), api("/views"), api("/drafts").catch(() => ({ drafts: [] }))]); })
-        .then(([feed, counts, waiting]) => { setPosts(feed.posts); setNext(feed.next); setViews(counts); setDrafts(waiting.drafts); }),
+        .then(() => { setAuth("in"); setEntered(true); return Promise.all([api(), api("?kind=note"), api("/views"), api("/drafts").catch(() => ({ drafts: [] }))]); })
+        .then(([feed, working, counts, waiting]) => { setPosts(feed.posts); setNotes([...feed.stove, ...working.posts]); setNext(feed.next); setViews(counts); setDrafts(waiting.drafts); }),
     []
   );
 
@@ -123,7 +126,7 @@ export default function Studio() {
   const leave = async () => {
     try { await signOut(); } catch (err) { setError(`Couldn't sign out. ${err.message}`); return; }
     window.google?.accounts?.id.disableAutoSelect();
-    setAuth("out"); setEntered(false); setPosts([]); setNext(null); setDrafts([]);
+    setAuth("out"); setEntered(false); setPosts([]); setNotes([]); setNext(null); setDrafts([]);
   };
 
   const dropDraft = async (id) => {
@@ -143,6 +146,22 @@ export default function Studio() {
     return true;
   };
 
+  const everywhere = (change) => { setPosts(change); setNotes(change); };
+  const known = [...new Map([...notes, ...posts].map((p) => [p.id, p])).values()];
+  const stove = known.filter((p) => p.kind === "note" && !p.done).sort((a, b) => (a.id < b.id ? 1 : -1));
+  const listed = posts.filter((p) => !stove.includes(p));
+
+  const row = (post) => (
+    <PostRow
+      key={post.id}
+      post={post}
+      views={views[post.id] ?? NO_VIEWS}
+      onError={fail}
+      onChange={(changed) => everywhere((p) => p.map((x) => (x.id === changed.id ? changed : x)))}
+      onDelete={(id) => everywhere((p) => p.filter((x) => x.id !== id))}
+    />
+  );
+
   return (
     <main className="st">
       <header className="flex items-center justify-between gap-4 mb-8">
@@ -156,7 +175,13 @@ export default function Studio() {
 
       {/* nobody else gets to see this; kept when a sign-in runs out, so that never costs a draft */}
       {entered && <div hidden={auth !== "in"}>
-        <GamePicker onError={fail} />
+        <div className="st-tabs mb-10" role="group" aria-label="What to edit">
+          {[["cooking", "Cooking page"], ["home", "Home page"]].map(([id, name]) => <button key={id} type="button" aria-pressed={page === id} onClick={() => setPage(id)}>{name}</button>)}
+        </div>
+        <div hidden={page !== "home"}><HomeEditor onError={fail} /></div>
+      </div>}
+      {entered && <div hidden={auth !== "in" || page !== "cooking"}>
+        <Stove count={stove.length} onError={fail} onAdd={(post) => { setError(""); setPosts((p) => [post, ...p]); }}>{stove.map(row)}</Stove>
         <h2 className="font-minecraft text-indigo-300 mb-4">New post</h2>
         <div className="st-tabs" role="group" aria-label="What to post">
           {TYPES.map((t) => <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => setType(t.id)}>{t.tab}</button>)}
@@ -173,7 +198,7 @@ export default function Studio() {
         ))}
       </div>}
 
-      {auth === "in" && drafts.length > 0 && (
+      {auth === "in" && page === "cooking" && drafts.length > 0 && (
         <section className="mt-12">
           <h2 className="font-minecraft text-indigo-300 mb-4">Drafts from Claude</h2>
           <ul className="grid gap-3">
@@ -182,23 +207,14 @@ export default function Studio() {
         </section>
       )}
 
-      {auth === "in" && posts.length > 0 && (
+      {auth === "in" && page === "cooking" && (listed.length > 0 || next) && (
         <section className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
             <h2 className="font-minecraft text-indigo-300">Posted</h2>
             <p className="text-gray-300">{viewsText(Object.values(views).reduce((a, v) => ({ total: a.total + v.total, week: a.week + v.week }), NO_VIEWS))}</p>
           </div>
           <ul className="grid gap-3">
-            {posts.map((post) => (
-              <PostRow
-                key={post.id}
-                post={post}
-                views={views[post.id] ?? NO_VIEWS}
-                onError={fail}
-                onChange={(changed) => setPosts((p) => p.map((x) => (x.id === changed.id ? changed : x)))}
-                onDelete={(id) => setPosts((p) => p.filter((x) => x.id !== id))}
-              />
-            ))}
+            {listed.map(row)}
           </ul>
           {next && <button type="button" className="st-button mt-4" onClick={older}>Show older posts</button>}
         </section>

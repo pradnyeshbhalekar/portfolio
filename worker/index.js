@@ -1,5 +1,6 @@
 import { HttpError } from "./http.js";
 import { requireAdmin } from "./auth.js";
+import { content } from "./content.js";
 import { searchGames } from "./igdb.js";
 import { mcp } from "./mcp.js";
 import { posts } from "./posts.js";
@@ -22,6 +23,8 @@ async function answer(request, env) {
   if (pathname === "/api/session" && request.method === "POST") return startSession(env, await requireAdmin(request, env));
   if (pathname === "/api/session" && request.method === "DELETE") return endSession(request, env);
   if (pathname === "/api/mcp") return mcp(request, env);
+  const inContent = pathname.match(/^\/api\/content(?:\/(.*))?$/);
+  if (inContent) return content(request, env, inContent[1] ?? "");
   const inPosts = pathname.match(/^\/api\/posts(?:\/(.*))?$/);
   if (inPosts) return posts(request, env, inPosts[1] ?? "");
   throw new HttpError(404, "Not found.");
